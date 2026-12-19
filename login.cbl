@@ -1,0 +1,15 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOGIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-PASSWORD   PIC X(8) VALUE "TIGER123".
+       01 WS-INPUT      PIC X(8).
+       PROCEDURE DIVISION.
+           DISPLAY "PASSWORD: " WITH NO ADVANCING.
+           ACCEPT WS-INPUT.
+           IF WS-INPUT = WS-PASSWORD
+               DISPLAY "ACCESS GRANTED"
+           ELSE
+               DISPLAY "ACCESS DENIED"
+           END-IF.
+           STOP RUN.
