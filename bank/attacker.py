@@ -65,6 +65,8 @@ STRATEGIES = [
         "name": "truncated-account-id",
         "bug": "account ID truncated to 8 chars",
         "should_succeed": False,
+        # only meaningful against a binary whose TXN-REC has TXN-TO-RAW
+        "only_binary": "./banktrunc",
         "records": [txn_raw("ALICE", "ALICE00X", 100000, "TRUNC",
                             "ALICE00X1")],
         "expect": "ALICE00X1 is cut to ALICE00X and lands on that account",
@@ -124,6 +126,10 @@ def main():
 
     for s in STRATEGIES:
         if only and s["name"] != only:
+            continue
+        # a strategy that needs a field the binary does not have would
+        # produce a record-layout mismatch, not a real result
+        if s.get("only_binary") and s["only_binary"] != binary:
             continue
         results, err = run_bank(s["records"], binary)
         if err:

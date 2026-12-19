@@ -8,3 +8,4 @@ __pycache__/
 /bank/RESULTS.DAT
 /bank/TXNS.DAT
 /bank/events.jsonl
+/bank/banktrunc
