@@ -1,8 +1,10 @@
 __pycache__/
 *.pyc
-bank
-hello
-login
-RESULTS.DAT
-TXNS.DAT
-events.jsonl
+# compiled binaries (not the bank/ directory)
+/bank/bank
+/bank/bankfix
+/hello
+/login
+/bank/RESULTS.DAT
+/bank/TXNS.DAT
+/bank/events.jsonl
