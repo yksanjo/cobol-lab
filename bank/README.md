@@ -37,6 +37,20 @@ python3 dashboard.py     # http://127.0.0.1:5001/
 
 If port 5001 is already taken, pick another: `PORT=5002 python3 dashboard.py`.
 
+### Live mode
+
+Open http://127.0.0.1:5001/ and click **Run attacks**. The page starts
+`attacker.py` against all three binaries and streams each step as it happens
+(Server-Sent Events): the crafted record with its field boundaries, the
+binary starting, the bank's output with balance changes, and the verdict.
+
+Each attempt runs in its own throwaway temp folder (a copy of ACCOUNTS.DAT
+and SESSION.DAT plus the crafted TXNS.DAT), so every attack starts from clean
+balances and nothing spills between runs.
+
+`attacker.py` also works headless: `python3 attacker.py --binary ./banktrunc`
+(use `--step` to skip the pacing delay).
+
 ## Record layouts
 
 `ACCOUNTS.DAT` — 39 chars:
