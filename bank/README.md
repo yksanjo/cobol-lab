@@ -19,6 +19,7 @@ jobs get attacked. There is no HTTP API.
 | `BANK.cbl` | the bank, with three planted bugs |
 | `BANKFIX.cbl` | the defender: all three bugs fixed |
 | `BANKTRUNC.cbl` | adds bug 4: account ID truncated to 8 chars |
+| `BANKJOB.jcl` | z/OS job: one step, three DD statements. **Scanned, not executed.** |
 | `ACCOUNTS.DAT` | seed accounts (fixed-width, 39 chars) |
 | `TXNS.DAT` | transaction input, written by the attacker |
 | `RESULTS.DAT` | bank output |
@@ -83,6 +84,29 @@ from a wider field to a narrower one.
 The truncation row is the one where the scanner and the attacker agree.
 The other two are scanner misses that the attacker exploits — the
 evidence a reviewer would want.
+
+## JCL
+
+`BANKJOB.jcl` is a z/OS job that would run `PGM=BANK` with three DD
+statements. It has **never been executed** — it cannot run on macOS.
+It is scanned by cobolwork's `jcl` rule set, nothing more.
+
+Verified the scanner actually read it:
+
+```
+summary.bySet.jcl = {"filesScanned": 1, "filesUnreadable": 0}
+jcl is not in setsIncomplete
+```
+
+Zero JCL findings is meaningful only because of that check. Without it,
+a clean zero could mean the JCL was never parsed.
+
+There is no `PARM=` on the EXEC card: `BANK.cbl` does not read one, so
+passing a PARM would test nothing.
+
+Adding the JCL produced one new finding, `program-without-entry` on
+`BANKTRUNC.cbl` — the job names `PGM=BANK`, so `BANKTRUNC` has no entry
+point. That is a true statement about the lab, not a JCL defect.
 
 ## Coverage
 
