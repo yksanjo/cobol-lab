@@ -99,6 +99,10 @@ python3 dashboard.py                   # http://127.0.0.1:5001/
 - GnuCOBOL 3.2.0
 - macOS, zsh
 
+## License
+
+MIT. See `LICENSE`.
+
 ## Sandbox notice
 
 Everything here is fake. The accounts, the balances, the dataset names
