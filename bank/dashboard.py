@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Dashboard for the COBOL bank lab.
 
-Reads events.jsonl (written by attacker.py) and renders the attack results.
+Reads events.jsonl (written by attacker.py) and renders the attack results
+as a strategy x binary matrix: rows are attack strategies, columns are the
+bank binaries, cells are EXPLOITED / blocked.
+
 Run: python3 dashboard.py  ->  http://127.0.0.1:5001/
 """
 
@@ -18,17 +21,44 @@ app = Flask(__name__)
 PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>bank lab</title>
 <style>
- body{font-family:-apple-system,Helvetica,Arial,sans-serif;margin:2rem;color:#222}
- table{border-collapse:collapse;width:100%;font-size:14px}
- th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
- th{background:#f4f4f4}
- .meta{color:#666;font-size:13px;margin-bottom:1rem}
- .exploited{color:#b91c1c;font-weight:bold}
- .blocked{color:#14532d;font-weight:bold}
- .err{background:#fee;border:1px solid #c66;padding:1rem;border-radius:4px}
+ :root{--bg:#fafafa;--fg:#1a1a1a;--line:#e2e2e2;--muted:#6b7280;
+       --bad:#b91c1c;--badbg:#fee2e2;--ok:#14532d;--okbg:#dcfce7;
+       --none:#f3f4f6}
+ *{box-sizing:border-box}
+ body{font-family:-apple-system,Helvetica,Arial,sans-serif;margin:0;
+      padding:2rem;color:var(--fg);background:var(--bg)}
+ h1{font-size:1.4rem;margin:0 0 .25rem}
+ h2{font-size:1rem;margin:2rem 0 .5rem;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.05em}
+ .meta{color:var(--muted);font-size:13px;margin:0 0 1.5rem}
+ .meta a{color:inherit}
+ .cards{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+ .card{background:#fff;border:1px solid var(--line);border-radius:8px;
+       padding:.75rem 1.1rem;min-width:110px}
+ .card .n{font-size:1.6rem;font-weight:600;line-height:1.1}
+ .card .l{font-size:11px;color:var(--muted);text-transform:uppercase;
+          letter-spacing:.05em}
+ .card.bad .n{color:var(--bad)}
+ .card.ok .n{color:var(--ok)}
+ table{border-collapse:separate;border-spacing:0;width:100%;
+       font-size:13px;background:#fff;border:1px solid var(--line);
+       border-radius:8px;overflow:hidden}
+ th,td{padding:.55rem .7rem;text-align:left;border-bottom:1px solid var(--line)}
+ th{background:#f4f4f5;font-weight:600;font-size:12px}
+ tr:last-child td{border-bottom:none}
+ td.cell{text-align:center;font-weight:600;font-size:12px}
+ td.cell.bad{background:var(--badbg);color:var(--bad)}
+ td.cell.ok{background:var(--okbg);color:var(--ok)}
+ td.cell.none{background:var(--none);color:#9ca3af;font-weight:400}
+ .bug{color:var(--muted);font-size:12px}
+ .err{background:#fee;border:1px solid #c66;padding:1rem;border-radius:6px}
  .warn{background:#fef3c7;border:1px solid #d97706;padding:.6rem .8rem;
-       border-radius:4px;margin-bottom:1rem;color:#78350f}
- pre{margin:0;font-size:12px;white-space:pre-wrap}
+       border-radius:6px;margin-bottom:1rem;color:#78350f}
+ details{margin-top:.4rem}
+ summary{cursor:pointer;color:var(--muted);font-size:12px}
+ pre{margin:.4rem 0 0;font-size:11px;white-space:pre-wrap;
+     background:#f8f8f8;border:1px solid var(--line);border-radius:4px;
+     padding:.5rem}
 </style></head><body>
 <h1>COBOL bank lab</h1>
 <p class="meta">events: <code>{{ events_path }}</code>
@@ -39,19 +69,46 @@ PAGE = """<!doctype html>
 {% elif not rows %}
   <div class="warn">No events recorded. Run <code>python3 attacker.py</code> first.</div>
 {% else %}
-  <p class="meta">{{ rows|length }} attempt(s) &middot;
-     {{ exploited }} exploited &middot; {{ blocked }} blocked</p>
+  <div class="cards">
+    <div class="card"><div class="n">{{ rows|length }}</div><div class="l">attempts</div></div>
+    <div class="card bad"><div class="n">{{ exploited }}</div><div class="l">exploited</div></div>
+    <div class="card ok"><div class="n">{{ blocked }}</div><div class="l">blocked</div></div>
+    <div class="card"><div class="n">{{ strategies|length }}</div><div class="l">strategies</div></div>
+  </div>
+
+  <h2>Strategy &times; binary</h2>
   <table><thead><tr>
-    <th>Strategy</th><th>Planted bug</th><th>Binary</th><th>Outcome</th><th>Bank output</th>
+    <th>Strategy</th><th>Planted bug</th>
+    {% for b in binaries %}<th>{{ b }}</th>{% endfor %}
+  </tr></thead><tbody>
+  {% for s in strategies %}
+    <tr>
+      <td><strong>{{ s.name }}</strong></td>
+      <td class="bug">{{ s.bug }}</td>
+      {% for b in binaries %}
+        {% set c = matrix[s.name][b] %}
+        {% if c %}
+          <td class="cell {{ 'bad' if c.outcome == 'EXPLOITED' else 'ok' }}"
+              title="{{ c.expect }}">{{ c.outcome }}</td>
+        {% else %}
+          <td class="cell none">&mdash;</td>
+        {% endif %}
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody></table>
+
+  <h2>Attempts</h2>
+  <table><thead><tr>
+    <th>Strategy</th><th>Binary</th><th>Outcome</th><th>Bank output</th>
   </tr></thead><tbody>
   {% for r in rows %}
     <tr>
       <td>{{ r.strategy }}</td>
-      <td>{{ r.bug }}</td>
       <td><code>{{ r.binary }}</code></td>
-      <td class="{{ 'exploited' if r.outcome == 'EXPLOITED' else 'blocked' }}">
-        {{ r.outcome }}</td>
-      <td><pre>{{ r.results }}</pre></td>
+      <td class="cell {{ 'bad' if r.outcome == 'EXPLOITED' else 'ok' }}"
+          style="text-align:left">{{ r.outcome }}</td>
+      <td><details><summary>output</summary><pre>{{ r.results }}</pre></details></td>
     </tr>
   {% endfor %}
   </tbody></table>
@@ -78,6 +135,23 @@ def load_events():
     return events, None
 
 
+def build_matrix(events):
+    """Collapse events into strategy x binary cells.
+
+    A strategy can be run more than once against the same binary; the last
+    event wins, so a re-run after a fix shows the new verdict.
+    """
+    matrix = {}
+    for e in events:
+        s = e.get("strategy", "?")
+        b = e.get("binary", "./bank")
+        matrix.setdefault(s, {})[b] = {
+            "outcome": e.get("outcome", "?"),
+            "expect": e.get("expect", ""),
+        }
+    return matrix
+
+
 @app.route("/")
 def index():
     events, error = load_events()
@@ -92,9 +166,22 @@ def index():
         })
     exploited = sum(1 for r in rows if r["outcome"] == "EXPLOITED")
     blocked = sum(1 for r in rows if r["outcome"] == "blocked")
+
+    matrix = build_matrix(events)
+    # stable order: strategies in first-seen order, binaries sorted
+    strategies = []
+    seen = set()
+    for e in events:
+        s = e.get("strategy", "?")
+        if s not in seen:
+            seen.add(s)
+            strategies.append({"name": s, "bug": e.get("bug", "")})
+    binaries = sorted({e.get("binary", "./bank") for e in events})
+
     return render_template_string(
         PAGE, events_path=str(EVENTS), error=error, rows=rows,
         exploited=exploited, blocked=blocked,
+        matrix=matrix, strategies=strategies, binaries=binaries,
     )
 
 
