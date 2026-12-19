@@ -17,6 +17,8 @@ jobs get attacked. There is no HTTP API.
 | File | What it is |
 |---|---|
 | `BANK.cbl` | the bank, with three planted bugs |
+| `BANKFIX.cbl` | the defender: all three bugs fixed |
+| `BANKTRUNC.cbl` | adds bug 4: account ID truncated to 8 chars |
 | `ACCOUNTS.DAT` | seed accounts (fixed-width, 39 chars) |
 | `TXNS.DAT` | transaction input, written by the attacker |
 | `RESULTS.DAT` | bank output |
@@ -59,6 +61,7 @@ character. Amounts are in cents: `+00000010000` is 100.00.
 | 1 | Negative amount accepted | `APPLY-TXN`, no sign check | reject `TXN-AMOUNT < 0` |
 | 2 | Overlong note truncated | `PROCESS-TXN`, `STRING` into `PIC X(8)` with no `ON OVERFLOW` | check `ON OVERFLOW`, or widen `WS-NOTE` |
 | 3 | Spoofed account trusted | `LOOKUP-FROM`, no authenticated account to compare against | authenticate the caller, ignore `TXN-FROM` |
+| 4 | Account ID truncated to 8 chars | `LOOKUP-TO`, `MOVE TXN-TO-RAW TO TXN-TO` (12 -> 8) | reject an ID that does not fit, or widen the field |
 
 ## Three-way comparison
 
@@ -69,6 +72,13 @@ Does cobolwork flag the bug, and does the attacker exploit it?
 | negative amount accepted | not flagged | EXPLOITED |
 | overlong note truncated | `file-record-to-text-truncation` low, BANK.cbl:84 | EXPLOITED |
 | spoofed account trusted | not flagged | EXPLOITED |
+| account ID truncated to 8 chars | not flagged | EXPLOITED |
+
+Bug 4 is the interesting one. `ALICE00X1` is not an account, but the
+`MOVE` cuts it to `ALICE00X`, which is. The money lands on someone
+else's record. cobolwork's 13 truncation rules all cover `STRING`/
+`UNSTRING` and numeric `MOVE`; none covers a plain alphanumeric `MOVE`
+from a wider field to a narrower one.
 
 The truncation row is the one where the scanner and the attacker agree.
 The other two are scanner misses that the attacker exploits — the

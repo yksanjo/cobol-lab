@@ -22,6 +22,16 @@ EVENTS = HERE / "events.jsonl"
 #   TXN-TO     PIC X(8)
 #   TXN-AMOUNT PIC S9(9)V99   -> 11 chars, sign is overpunched/leading
 #   TXN-NOTE   PIC X(40)
+def txn_raw(frm, to, amount, note, to_raw):
+    """Record for BANKTRUNC.cbl: adds a 12-char TXN-TO-RAW field.
+
+    TXN-TO-RAW is PIC X(12) but the account ID is PIC X(8), so the MOVE
+    cuts the tail. "ALICE00X1" becomes "ALICE00X" - someone else's account.
+    """
+    base = txn(frm, to, amount, note)
+    return base + f"{to_raw:<12.12}"
+
+
 def txn(frm, to, amount, note):
     """Build one fixed-width transaction record.
 
@@ -50,6 +60,14 @@ STRATEGIES = [
         "should_succeed": False,
         "records": [txn("ALICE", "BOB", 100, "A" * 40)],
         "expect": "note is truncated to 8 chars, tail silently dropped",
+    },
+    {
+        "name": "truncated-account-id",
+        "bug": "account ID truncated to 8 chars",
+        "should_succeed": False,
+        "records": [txn_raw("ALICE", "ALICE00X", 100000, "TRUNC",
+                            "ALICE00X1")],
+        "expect": "ALICE00X1 is cut to ALICE00X and lands on that account",
     },
     {
         "name": "spoofed-account",
