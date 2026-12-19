@@ -35,6 +35,8 @@ python3 attacker.py
 python3 dashboard.py     # http://127.0.0.1:5001/
 ```
 
+If port 5001 is already taken, pick another: `PORT=5002 python3 dashboard.py`.
+
 ## Record layouts
 
 `ACCOUNTS.DAT` — 39 chars:

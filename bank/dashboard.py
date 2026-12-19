@@ -9,6 +9,8 @@ Run: python3 dashboard.py  ->  http://127.0.0.1:5001/
 """
 
 import json
+import os
+import sys
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template_string
@@ -51,6 +53,7 @@ PAGE = """<!doctype html>
  td.cell.ok{background:var(--okbg);color:var(--ok)}
  td.cell.none{background:var(--none);color:#9ca3af;font-weight:400}
  .bug{color:var(--muted);font-size:12px}
+ .reason{font-weight:400;font-size:10px;color:var(--muted);margin-top:2px}
  .err{background:#fee;border:1px solid #c66;padding:1rem;border-radius:6px}
  .warn{background:#fef3c7;border:1px solid #d97706;padding:.6rem .8rem;
        border-radius:6px;margin-bottom:1rem;color:#78350f}
@@ -88,8 +91,17 @@ PAGE = """<!doctype html>
       {% for b in binaries %}
         {% set c = matrix[s.name][b] %}
         {% if c %}
-          <td class="cell {{ 'bad' if c.outcome == 'EXPLOITED' else 'ok' }}"
-              title="{{ c.expect }}">{{ c.outcome }}</td>
+          {% if c.outcome == 'EXPLOITED' %}
+            {% set cls = 'bad' %}
+          {% elif c.outcome == 'blocked' %}
+            {% set cls = 'ok' %}
+          {% else %}
+            {% set cls = 'none' %}
+          {% endif %}
+          <td class="cell {{ cls }}"
+              title="{{ c.expect }}{% if c.reason %} — {{ c.reason }}{% endif %}">
+            {{ c.outcome }}{% if c.reason %}<div class="reason">{{ c.reason }}</div>{% endif %}
+          </td>
         {% else %}
           <td class="cell none">&mdash;</td>
         {% endif %}
@@ -106,8 +118,8 @@ PAGE = """<!doctype html>
     <tr>
       <td>{{ r.strategy }}</td>
       <td><code>{{ r.binary }}</code></td>
-      <td class="cell {{ 'bad' if r.outcome == 'EXPLOITED' else 'ok' }}"
-          style="text-align:left">{{ r.outcome }}</td>
+      <td class="cell {{ 'bad' if r.outcome == 'EXPLOITED' else ('ok' if r.outcome == 'blocked' else 'none') }}"
+          style="text-align:left">{{ r.outcome }}{% if r.reason %}<div class="reason">{{ r.reason }}</div>{% endif %}</td>
       <td><details><summary>output</summary><pre>{{ r.results }}</pre></details></td>
     </tr>
   {% endfor %}
@@ -148,6 +160,7 @@ def build_matrix(events):
         matrix.setdefault(s, {})[b] = {
             "outcome": e.get("outcome", "?"),
             "expect": e.get("expect", ""),
+            "reason": e.get("reason", ""),
         }
     return matrix
 
@@ -162,6 +175,7 @@ def index():
             "bug": e.get("bug", ""),
             "binary": e.get("binary", "./bank"),
             "outcome": e.get("outcome", "?"),
+            "reason": e.get("reason", ""),
             "results": "\n".join(e.get("results", [])) or e.get("detail", ""),
         })
     exploited = sum(1 for r in rows if r["outcome"] == "EXPLOITED")
@@ -207,4 +221,16 @@ def api_summary():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5001, debug=True)
+    port = int(os.environ.get("PORT", "5001"))
+    # debug is opt-in: the Werkzeug debugger lets anyone who can reach the
+    # page run code on this machine, so it stays off unless asked for.
+    debug = os.environ.get("DEBUG", "").lower() in ("1", "true", "yes")
+    try:
+        app.run(host="127.0.0.1", port=port, debug=debug)
+    except OSError as exc:
+        if getattr(exc, "errno", None) in (48, 98):  # EADDRINUSE (macOS/Linux)
+            sys.exit(
+                f"Port {port} is already in use. Stop the other process or "
+                f"pick another port: PORT=5002 python3 dashboard.py"
+            )
+        raise
