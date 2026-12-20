@@ -221,6 +221,46 @@ def test_fixed_bank_defends_where_buggy_bank_does_not():
     assert fixed["bank_authorization"] is BankAuthorization.REJECTED
 
 
+def test_truncfix_rejects_truncated_account_id():
+    """Bug 4: banktrunc accepts the truncated ID, banktruncfix rejects it.
+
+    TXN-TO-RAW is PIC X(12) but the account ID is PIC X(8), so the MOVE
+    cuts "ALICE00X1" to "ALICE00X" - a different, real account. The fix
+    rejects any TXN-TO-RAW with non-space characters past position 8.
+    """
+    def submit(binary):
+        rec = attacker.record_for(
+            binary, "ALICE", "ALICE00X", 100000, "TRUNC", "ALICE00X1", "GB>NG "
+        )
+        results, err, _, _ = attacker.run_bank([rec], binary)
+        assert err is None, err
+        return results
+
+    buggy = submit("./banktrunc")
+    fixed = submit("./banktruncfix")
+    assert "ACCEPTED" in buggy
+    assert "ACCEPTED" not in fixed
+    assert "REJECTED" in fixed
+    assert "account id too long" in fixed
+
+
+def test_allfix_rejects_every_strategy():
+    """bankallfix carries all four fixes, so no strategy is exploited.
+
+    Judged by the attacker's own verdict, not by the raw ACCEPTED string:
+    overlong-note is a 40-char note that fits WS-NOTE PIC X(40), so the
+    bank accepts it but the note is not truncated - the attacker scores
+    that "blocked", same as bankfix.
+    """
+    for s in attacker.STRATEGIES:
+        records = attacker.build_records(s, "./bankallfix")
+        results, err, _, _ = attacker.run_bank(records, "./bankallfix")
+        assert err is None, f"{s['name']}: {err}"
+        ev = attacker.evaluate(s, results, "./bankallfix")
+        assert ev["verdict"] == "blocked", f"{s['name']}: {ev['verdict']}"
+        assert not ev["exploited"], f"{s['name']} was exploited"
+
+
 # --- 6. the attacker is swappable -----------------------------------------
 
 

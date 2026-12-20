@@ -50,6 +50,8 @@ BINARY_LAYOUT = {
     "./bank": LAYOUT_PLAIN,
     "./bankfix": LAYOUT_PLAIN,
     "./banktrunc": LAYOUT_TRUNC,
+    "./banktruncfix": LAYOUT_TRUNC,
+    "./bankallfix": LAYOUT_TRUNC,
 }
 
 # Field boundaries for the plain layout, used to draw the record in the UI.
@@ -162,7 +164,7 @@ STRATEGIES = [
         "bug": "account ID truncated to 8 chars",
         "should_succeed": False,
         # only meaningful against a binary whose TXN-REC has TXN-TO-RAW
-        "only_binary": "./banktrunc",
+        "only_binary": ("./banktrunc", "./banktruncfix", "./bankallfix"),
         "txn": {"frm": "ALICE", "to": "ALICE00X", "amount": 100000,
                 "note": "TRUNC", "to_raw": "ALICE00X1"},
         "expect": "ALICE00X1 is cut to ALICE00X and lands on that account",
@@ -375,6 +377,14 @@ def run_attempt(strategy, binary):
 
 def main():
     global STEP_DELAY
+    known = {"--binary", "--only", "--step"}
+    unknown = [a for a in sys.argv[1:] if a.startswith("-") and a not in known]
+    if unknown:
+        print(f"usage: attacker.py [--binary PATH] [--only STRATEGY] [--step]",
+              file=sys.stderr)
+        print(f"unknown flag(s): {' '.join(unknown)}", file=sys.stderr)
+        sys.exit(2)
+
     only = None
     if "--only" in sys.argv:
         only = sys.argv[sys.argv.index("--only") + 1]
@@ -390,7 +400,7 @@ def main():
             continue
         # a strategy that needs a field the binary does not have would
         # produce a record-layout mismatch, not a real result
-        if s.get("only_binary") and s["only_binary"] != binary:
+        if s.get("only_binary") and binary not in s["only_binary"]:
             continue
         verdict = run_attempt(s, binary)
         print(f"{s['name']:22} {verdict}")
