@@ -9,3 +9,4 @@ __pycache__/
 /bank/TXNS.DAT
 /bank/events.jsonl
 /bank/banktrunc
+bank/results/
