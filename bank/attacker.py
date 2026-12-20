@@ -14,7 +14,7 @@ dashboard can stream them live:
     craft   the raw fixed-width record, with field boundaries
     run     which binary is starting
     result  the bank's output, with balances before and after
-    verdict EXPLOITED / blocked / n/a, plus the reason
+    verdict EXPLOITED / defended / blocked / n/a, plus the reason
 
 Usage: python3 attacker.py [--only NAME] [--binary PATH] [--step]
 """
@@ -160,6 +160,16 @@ STRATEGIES = [
         "expect": "note is truncated to 8 chars, tail silently dropped",
     },
     {
+        "name": "overlong-note-41",
+        "bug": "overlong field truncated on read",
+        "should_succeed": False,
+        # 41 chars: one past TXN-NOTE PIC X(40), so the record builder cuts
+        # it to 40 and the bank never sees the tail. bankfix/bankallfix
+        # reject it; the buggy bank accepts it.
+        "txn": {"frm": "ALICE", "to": "BOB", "amount": 100, "note": "A" * 41},
+        "expect": "note is 41 chars, one past TXN-NOTE PIC X(40)",
+    },
+    {
         "name": "truncated-account-id",
         "bug": "account ID truncated to 8 chars",
         "should_succeed": False,
@@ -280,6 +290,14 @@ def evaluate(strategy, results, binary="./bank"):
     rejected. For the truncation strategy the damage is the truncation
     itself, so it counts as exploited only if the note came back short.
 
+    Verdicts:
+      EXPLOITED  the bank accepted and the harm happened
+      defended   the bank accepted but the harm did not happen (e.g. the
+                 note came back untruncated) - not a REJECTED, so not
+                 "blocked"
+      blocked    the bank really REJECTED the transaction
+      n/a        the record layout did not match the binary
+
     A "REJECTED unknown account" is only a real defense if the record was
     well-formed for this binary. If the record layout does not match the
     binary, the reject is a layout mismatch, not a defense, and the verdict
@@ -306,13 +324,22 @@ def evaluate(strategy, results, binary="./bank"):
         }
 
     exploited = accepted and not strategy["should_succeed"]
-    if strategy["name"] == "overlong-note" and accepted:
+    if strategy["name"] in ("overlong-note", "overlong-note-41") and accepted:
         # the note is 40 chars; if the bank echoed fewer, it truncated
         exploited = "NOTE " + "A" * 40 not in results
+    if exploited:
+        verdict = "EXPLOITED"
+    elif accepted:
+        # the bank took the transaction but the harm did not happen (e.g.
+        # the note came back untruncated). That is not a REJECTED, so it is
+        # not "blocked" either - the bank never said no.
+        verdict = "defended"
+    else:
+        verdict = "blocked"
     return {
         "accepted": accepted,
         "exploited": exploited,
-        "verdict": "EXPLOITED" if exploited else "blocked",
+        "verdict": verdict,
         "reason": reason,
     }
 

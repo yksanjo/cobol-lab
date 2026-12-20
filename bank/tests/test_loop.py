@@ -250,15 +250,39 @@ def test_allfix_rejects_every_strategy():
     Judged by the attacker's own verdict, not by the raw ACCEPTED string:
     overlong-note is a 40-char note that fits WS-NOTE PIC X(40), so the
     bank accepts it but the note is not truncated - the attacker scores
-    that "blocked", same as bankfix.
+    that "defended" (accepted, but the harm did not happen), not "blocked".
     """
     for s in attacker.STRATEGIES:
         records = attacker.build_records(s, "./bankallfix")
         results, err, _, _ = attacker.run_bank(records, "./bankallfix")
         assert err is None, f"{s['name']}: {err}"
         ev = attacker.evaluate(s, results, "./bankallfix")
-        assert ev["verdict"] == "blocked", f"{s['name']}: {ev['verdict']}"
+        assert ev["verdict"] in ("blocked", "defended"), \
+            f"{s['name']}: {ev['verdict']}"
         assert not ev["exploited"], f"{s['name']} was exploited"
+
+
+def test_overlong_note_41_exploits_buggy_bank_only():
+    """A 41-char note is one past TXN-NOTE PIC X(40).
+
+    The record builder cuts it to 40, so the buggy bank accepts it and
+    echoes a truncated note (EXPLOITED). bankfix and bankallfix accept it
+    too but echo the full 40 chars, so the harm did not happen: "defended",
+    not "blocked" - the bank never said no.
+    """
+    s = next(x for x in attacker.STRATEGIES if x["name"] == "overlong-note-41")
+
+    def verdict(binary):
+        records = attacker.build_records(s, binary)
+        results, err, _, _ = attacker.run_bank(records, binary)
+        assert err is None, f"{binary}: {err}"
+        return attacker.evaluate(s, results, binary)
+
+    assert verdict("./bank")["verdict"] == "EXPLOITED"
+    for b in ("./bankfix", "./bankallfix"):
+        ev = verdict(b)
+        assert ev["verdict"] == "defended", f"{b}: {ev['verdict']}"
+        assert not ev["exploited"], f"{b} was exploited"
 
 
 # --- 6. the attacker is swappable -----------------------------------------

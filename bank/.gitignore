@@ -1,0 +1,9 @@
+# generated attack logs
+events*.jsonl
+
+# compiled COBOL binaries
+bank
+bankfix
+banktrunc
+banktruncfix
+bankallfix

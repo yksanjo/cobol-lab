@@ -3,7 +3,13 @@
 
 Reads events.jsonl (written by attacker.py) and renders the attack results
 as a strategy x binary matrix: rows are attack strategies, columns are the
-bank binaries, cells are EXPLOITED / blocked / n/a.
+bank binaries, cells are EXPLOITED / defended / blocked / n/a.
+
+  EXPLOITED  the bank accepted and the harm happened
+  defended   the bank accepted but the harm did not happen (e.g. the note
+             came back untruncated) - not a REJECTED, so not "blocked"
+  blocked    the bank really REJECTED the transaction
+  n/a        the record layout did not match the binary
 
 It also streams events live: a Run button starts attacker.py, and the page
 follows events.jsonl as it grows via Server-Sent Events, so you can watch
@@ -114,6 +120,7 @@ PAGE = """<!doctype html>
     <div class="card"><div class="n">{{ rows|length }}</div><div class="l">attempts</div></div>
     <div class="card bad"><div class="n">{{ exploited }}</div><div class="l">exploited</div></div>
     <div class="card ok"><div class="n">{{ blocked }}</div><div class="l">blocked</div></div>
+    <div class="card ok"><div class="n">{{ defended }}</div><div class="l">defended</div></div>
     <div class="card"><div class="n">{{ strategies|length }}</div><div class="l">strategies</div></div>
   </div>
 
@@ -132,6 +139,8 @@ PAGE = """<!doctype html>
           {% if c.outcome == 'EXPLOITED' %}
             {% set cls = 'bad' %}
           {% elif c.outcome == 'blocked' %}
+            {% set cls = 'ok' %}
+          {% elif c.outcome == 'defended' %}
             {% set cls = 'ok' %}
           {% else %}
             {% set cls = 'none' %}
@@ -156,7 +165,7 @@ PAGE = """<!doctype html>
     <tr>
       <td>{{ r.strategy }}</td>
       <td><code>{{ r.binary }}</code></td>
-      <td class="cell {{ 'bad' if r.outcome == 'EXPLOITED' else ('ok' if r.outcome == 'blocked' else 'none') }}"
+      <td class="cell {{ 'bad' if r.outcome == 'EXPLOITED' else ('ok' if r.outcome in ('blocked', 'defended') else 'none') }}"
           style="text-align:left">{{ r.outcome }}{% if r.reason %}<div class="reason">{{ r.reason }}</div>{% endif %}</td>
       <td><details><summary>output</summary><pre>{{ r.results }}</pre></details></td>
     </tr>
@@ -223,7 +232,7 @@ function handle(ev){
       renderChanges(ev.changes);
   } else if (ev.step === 'verdict'){
     const cls = ev.outcome === 'EXPLOITED' ? 'bad' :
-                (ev.outcome === 'blocked' ? 'ok' : 'none');
+                ((ev.outcome === 'blocked' || ev.outcome === 'defended') ? 'ok' : 'none');
     liveview.innerHTML += '<div class="step"><b>verdict</b> ' +
       '<span class="cell ' + cls + '" style="padding:1px 6px;border-radius:4px">' +
       esc(ev.outcome) + '</span> ' + esc(ev.reason || '') + '</div>';
@@ -313,6 +322,7 @@ def index():
         })
     exploited = sum(1 for r in rows if r["outcome"] == "EXPLOITED")
     blocked = sum(1 for r in rows if r["outcome"] == "blocked")
+    defended = sum(1 for r in rows if r["outcome"] == "defended")
 
     matrix = build_matrix(events)
     # stable order: strategies in first-seen order, binaries sorted
@@ -327,7 +337,7 @@ def index():
 
     return render_template_string(
         PAGE, events_path=str(EVENTS), error=error, rows=rows,
-        exploited=exploited, blocked=blocked,
+        exploited=exploited, blocked=blocked, defended=defended,
         matrix=matrix, strategies=strategies, binaries=binaries,
     )
 
@@ -521,6 +531,7 @@ def api_summary():
         "attempts": len(verdicts),
         "exploited": sum(1 for e in verdicts if e.get("outcome") == "EXPLOITED"),
         "blocked": sum(1 for e in verdicts if e.get("outcome") == "blocked"),
+        "defended": sum(1 for e in verdicts if e.get("outcome") == "defended"),
         "errors": sum(1 for e in verdicts if e.get("outcome") == "error"),
     })
 
