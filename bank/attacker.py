@@ -42,8 +42,8 @@ EVENTS = HERE / "events.jsonl"
 # field: TXN-FROM reads garbage and the bank rejects with "unknown account".
 # That is a layout mismatch, NOT a defense, so the attacker must write the
 # layout each binary actually expects.
-LAYOUT_PLAIN = 68   # BANK.cbl, BANKFIX.cbl
-LAYOUT_TRUNC = 80   # BANKTRUNC.cbl (adds TXN-TO-RAW PIC X(12))
+LAYOUT_PLAIN = 74   # BANK.cbl, BANKFIX.cbl (68 + TXN-CORRIDOR 6)
+LAYOUT_TRUNC = 86   # BANKTRUNC.cbl (adds TXN-TO-RAW PIC X(12), then corridor)
 
 # Which record layout each binary expects, keyed by binary path.
 BINARY_LAYOUT = {
@@ -58,9 +58,17 @@ FIELDS_PLAIN = [
     {"name": "TXN-TO", "start": 8, "len": 8},
     {"name": "TXN-AMOUNT", "start": 16, "len": 12},
     {"name": "TXN-NOTE", "start": 28, "len": 40},
+    {"name": "TXN-CORRIDOR", "start": 68, "len": 6},
 ]
-FIELDS_TRUNC = FIELDS_PLAIN + [
+# BANKTRUNC.cbl inserts TXN-TO-RAW before the corridor, so the corridor
+# sits at 80 there, not 68.
+FIELDS_TRUNC = [
+    {"name": "TXN-FROM", "start": 0, "len": 8},
+    {"name": "TXN-TO", "start": 8, "len": 8},
+    {"name": "TXN-AMOUNT", "start": 16, "len": 12},
+    {"name": "TXN-NOTE", "start": 28, "len": 40},
     {"name": "TXN-TO-RAW", "start": 68, "len": 12},
+    {"name": "TXN-CORRIDOR", "start": 80, "len": 6},
 ]
 
 # How long to pause between emitted steps, so a human can watch. Set to 0
@@ -78,38 +86,47 @@ def emit(**ev):
         time.sleep(STEP_DELAY)
 
 
-def txn_raw(frm, to, amount, note, to_raw):
+def txn_raw(frm, to, amount, note, to_raw, corridor="GB>GB "):
     """Record for BANKTRUNC.cbl: adds a 12-char TXN-TO-RAW field.
 
     TXN-TO-RAW is PIC X(12) but the account ID is PIC X(8), so the MOVE
     cuts the tail. "ALICE00X1" becomes "ALICE00X" - someone else's account.
+
+    TXN-TO-RAW sits BEFORE TXN-CORRIDOR in this layout, so the corridor is
+    appended after it, not before. Build the base WITHOUT the corridor, add
+    TXN-TO-RAW, then append the corridor last.
     """
-    base = txn(frm, to, amount, note)
-    return base + f"{to_raw:<12.12}"
+    base = txn(frm, to, amount, note, corridor="")[:68]
+    return base + f"{to_raw:<12.12}" + f"{corridor:<6.6}"
 
 
-def txn(frm, to, amount, note):
+def txn(frm, to, amount, note, corridor="GB>GB "):
     """Build one fixed-width transaction record.
 
     TXN-AMOUNT is PIC S9(9)V99 SIGN IS LEADING SEPARATE = 12 chars:
     one sign character, then 9 integer digits and 2 decimal digits.
     `amount` is in cents, so 10000 -> "+00000010000" (100.00).
+
+    TXN-CORRIDOR is PIC X(6): origin>destination, e.g. "GB>NG ". It is the
+    only field that makes a payment cross-border, so the simulator can tell
+    a domestic transfer from an APP-fraud corridor.
     """
     sign = "-" if amount < 0 else "+"
     amt = f"{sign}{abs(amount):011d}"
-    return f"{frm:<8.8}{to:<8.8}{amt}{note:<40.40}"
+    return f"{frm:<8.8}{to:<8.8}{amt}{note:<40.40}{corridor:<6.6}"
 
 
-def record_for(binary, frm, to, amount, note, to_raw=None):
+def record_for(binary, frm, to, amount, note, to_raw=None, corridor="GB>GB "):
     """Build a record in the layout `binary` expects.
 
-    For banktrunc (80-char layout) the trailing TXN-TO-RAW is required; if
+    For banktrunc (86-char layout) the trailing TXN-TO-RAW is required; if
     the caller did not supply one we default it to the destination account,
     which is what a well-formed client would send.
     """
     if BINARY_LAYOUT.get(binary, LAYOUT_PLAIN) == LAYOUT_TRUNC:
-        return txn_raw(frm, to, amount, note, to_raw if to_raw is not None else to)
-    return txn(frm, to, amount, note)
+        return txn_raw(frm, to, amount, note,
+                       to_raw if to_raw is not None else to, corridor)
+    return txn(frm, to, amount, note, corridor)
 
 
 def fields_for(binary):
@@ -164,7 +181,7 @@ def build_records(strategy, binary):
     """Build the strategy's records in the layout `binary` expects."""
     t = strategy["txn"]
     return [record_for(binary, t["frm"], t["to"], t["amount"], t["note"],
-                       t.get("to_raw"))]
+                       t.get("to_raw"), t.get("corridor", "GB>GB "))]
 
 
 def read_balances(path):
@@ -275,7 +292,7 @@ def evaluate(strategy, results, binary="./bank"):
     expected = BINARY_LAYOUT.get(binary, LAYOUT_PLAIN)
     t = strategy["txn"]
     rec = record_for(binary, t["frm"], t["to"], t["amount"], t["note"],
-                     t.get("to_raw"))
+                     t.get("to_raw"), t.get("corridor", "GB>GB "))
     layout_mismatch = len(rec) != expected
 
     if layout_mismatch and not accepted:

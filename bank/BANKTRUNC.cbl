@@ -38,6 +38,7 @@
            05 TXN-AMOUNT    PIC S9(9)V99 SIGN IS LEADING SEPARATE.
            05 TXN-NOTE      PIC X(40).
            05 TXN-TO-RAW    PIC X(12).
+           05 TXN-CORRIDOR  PIC X(6).
 
        FD  RES-FILE.
        01  RES-REC          PIC X(120).

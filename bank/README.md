@@ -130,3 +130,112 @@ point. That is a true statement about the lab, not a JCL defect.
 coverageIncomplete: false, setsIncomplete: [recon]`. The recon set is
 production-name/dataset rules, unrelated to these bugs, so the scan
 result is trustworthy — but say that explicitly rather than assuming it.
+
+## Cross-border APP fraud simulator (`sim/`)
+
+A victim-decision simulator that uses the COBOL bank as its authorization
+oracle. It answers two separate questions and never conflates them:
+
+| Label | Source | Question |
+|---|---|---|
+| `victim_decision` | `sim/victim_agent.py` (deterministic, no LLM) | would the customer authorize this payment? |
+| `bank_authorization` | `RESULTS.DAT` via `sim/oracle.py` | would the bank's legacy rules accept it? |
+
+`fraud_relevant` is the intersection: a customer who decides to pay **and** a
+bank that fails to stop it. That gap is the product.
+
+### Run it
+
+```
+python3.11 -m sim.manager NG      # sweep all 20 profiles, write results/
+python3.11 -m sim.diagnose        # base rate + spread - run BEFORE calibrating
+python3.11 -m sim.provenance      # which parameters are sourced, which are not
+python3.11 -m sim.ablation        # which geo dimension moves the outcome
+python3.11 -m sim.calibrate       # authorization rate by literacy segment
+python3.11 -m pytest tests/ -q    # 22 tests
+python3.11 dashboard.py           # /sim for the simulator view
+```
+
+### The diagnostic gate
+
+`sim.diagnose` must PASS before `data/geo_priors.json` is touched:
+
+| Check | Plausible | Current |
+|---|---|---|
+| base rate (fraction AUTHORIZED) | 0.05-0.35 | 0.35 |
+| spread (top vs bottom literacy tercile) | <= 3-5x | 3.0x |
+
+Calibrating real priors to a broken discriminator produces something that
+looks validated and is not. The first version of this model scored 0.65 base
+rate and an infinite spread - a literacy threshold wearing a cognitive
+model's clothes. Three things were wrong and are now fixed:
+
+1. **Additive unbounded cues** - trust hit 1.0 by turn 3. Now `_apply_cue`
+   scales each step by the room left, so trust approaches its bounds
+   asymptotically and the threshold stays a real decision boundary.
+2. **Double-counted literacy** - susceptibility multiplied the cue delta
+   *and* literacy entered the cue weights. Removed the multiplier.
+3. **Correlated profiles** - the generator made low literacy always co-occur
+   with high agreeableness and high neuroticism, so literacy was a perfect
+   proxy for the whole risk profile. Traits are now drawn independently.
+
+The ablation also caught `cross_border_risk_score` being loaded into
+`GeoContext` and never used. It now scales the cue delta.
+
+Requires Python 3.11+ (Pydantic v2). The system `python3` is 3.9 and will not
+work.
+
+### The record layout change
+
+`TXN-CORRIDOR PIC X(6)` was added to `TXN-REC` in all three COBOL programs, so
+the bank can see the payment corridor. `LAYOUT_PLAIN` is now 74 and
+`LAYOUT_TRUNC` 86. In `BANKTRUNC.cbl` the corridor sits **after** `TXN-TO-RAW`,
+so `txn_raw()` builds the base without a corridor, appends `TXN-TO-RAW`, then
+appends the corridor last. Getting this order wrong silently misaligns every
+field and produces a fake `REJECTED unknown account` that looks like a defense.
+
+### Provenance
+
+`data/PROVENANCE.md` records a source for every parameter, or marks it
+`UNSOURCED`. Current state: **2 of 9 fields sourced**.
+
+| Field | Status |
+|---|---|
+| `timezone_offset` (both files) | SOURCED - IANA tzdata |
+| `cross_border_fraud_risk` | UNSOURCED - placeholder |
+| `app_fraud_typology_prior` | UNSOURCED - typology *list* sourced, weights not |
+| `big_five`, `digital_literacy`, `income_band`, `baseline_trust_threshold` | UNSOURCED - independent uniform draws |
+| `age_band` | MISSING - not modelled |
+
+`cross_border_fraud_risk` is a **documented composite proxy**, not a sourced
+field - no public dataset gives a direct cross-border fraud rate by country.
+The composite is defined in `sim/provenance.py`:
+
+```
+0.40 * normalize(Basel_AML) + 0.30 * GASA_exposure
++ 0.20 * GASA_avg_loss + 0.10 * FATF_status
+```
+
+The weights are a judgment, not a measurement, and are recorded with their
+rationale in `data/PROVENANCE.md`. Sub-source coverage so far: Basel 2 of 10
+countries (US 4.17, IN 5.17), GASA 1 of 10 (GB), FATF 0 of 10 (Cloudflare),
+OC Index 0 of 10 (JS-rendered). **0 of 10 countries can be computed** - the
+composite returns `None` rather than a partial number.
+
+Two claims are recorded as **rejected** in `PROVENANCE.md` so they do not
+re-enter: the "7x domestic / 17x non-EEA" figures (unverifiable from memory)
+and "ECB is the source for cross-border risk" (a scoping error - ECB is a
+euro-area dataflow and none of the ten countries were ever going to appear
+in it).
+
+`sim.provenance` prints the audit; a test asserts the sourced count so that
+filling a gap is a deliberate change, not a quiet one.
+
+### What this is not
+
+The victim model is a falsifiable hypothesis about which traits make a customer
+authorize a cross-border payment under a pretext — not a validated
+psychological model. `data/geo_priors.json` weights are marked `CALIBRATE`:
+they are a shape, not a distribution. Validating the simulated authorization
+rate against a real institutional APP-fraud case distribution is still
+outstanding, and no amount of code closes that gap.

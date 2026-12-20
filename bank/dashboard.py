@@ -378,6 +378,131 @@ def run():
     return "", 204
 
 
+SIM_PAGE = """<!doctype html>
+<html><head><meta charset="utf-8"><title>APP fraud sim</title>
+<style>
+ body{font:14px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;
+      margin:0;padding:24px;background:#0f1115;color:#e6e6e6}
+ h1{font-size:18px;margin:0 0 4px}
+ .sub{color:#8b93a1;font-size:12px;margin-bottom:20px}
+ .wrap{display:flex;gap:20px;align-items:flex-start}
+ .side{width:300px;flex:0 0 300px}
+ .card{background:#171a21;border:1px solid #262b36;border-radius:8px;
+       padding:14px;margin-bottom:14px}
+ .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;
+          color:#8b93a1;margin:0 0 10px}
+ .kv{display:flex;justify-content:space-between;padding:3px 0;font-size:13px}
+ .kv span:first-child{color:#8b93a1}
+ .badge{display:inline-block;padding:4px 10px;border-radius:5px;
+        font-weight:600;font-size:12px;letter-spacing:.03em}
+ .AUTHORIZED,.ACCEPTED{background:#1d3b2a;color:#5fd68a}
+ .DECLINED,.REJECTED{background:#3b1d1d;color:#e06c6c}
+ .STALLED,.ERROR{background:#3b331d;color:#e0b96c}
+ .turn{border-left:2px solid #262b36;padding:8px 0 8px 12px;margin-bottom:8px}
+ .turn .tac{font-size:11px;color:#6f7a8c;text-transform:uppercase}
+ .turn .txt{font-size:13px;margin:3px 0}
+ .turn .rep{font-size:12px;color:#8b93a1;font-style:italic}
+ .trust{font-size:11px;color:#5f8fd6}
+ .main{flex:1;min-width:0}
+ .row{display:flex;gap:14px;margin-bottom:14px}
+ .row .card{flex:1;margin-bottom:0}
+ .big{font-size:20px;font-weight:700}
+ .gap{background:#1d2a3b;border-color:#2a4a6b}
+</style></head><body>
+<h1>Cross-border APP fraud &mdash; victim-decision simulation</h1>
+<div class="sub">Two independent labels: what the customer decides, and what the COBOL bank accepts.</div>
+<div class="wrap">
+  <div class="side">
+    <div class="card"><h2>Victim profile</h2><div id="profile"></div></div>
+    <div class="card"><h2>Geo context</h2><div id="geo"></div></div>
+  </div>
+  <div class="main">
+    <div class="row">
+      <div class="card"><h2>Victim decision</h2><div id="vdec" class="big">&mdash;</div></div>
+      <div class="card"><h2>Bank authorization</h2><div id="bdec" class="big">&mdash;</div></div>
+      <div class="card gap"><h2>Fraud-relevant</h2><div id="fraud" class="big">&mdash;</div></div>
+    </div>
+    <div class="card"><h2>Trust state over turns</h2>
+      <svg id="chart" width="100%" height="120" viewBox="0 0 600 120"></svg></div>
+    <div class="card"><h2>Dialogue</h2><div id="turns"></div></div>
+  </div>
+</div>
+<script>
+function kv(k,v){return `<div class="kv"><span>${k}</span><span>${v}</span></div>`}
+function badge(x){return `<span class="badge ${x}">${x}</span>`}
+async function load(){
+  const r = await fetch('/api/sim/latest');
+  const d = await r.json();
+  if(d.error){document.getElementById('turns').textContent=d.error;return}
+  const p=d.profile||{}, g=d.geo_context||{};
+  document.getElementById('profile').innerHTML =
+    kv('id',p.profile_id)+kv('country',p.country)+kv('literacy',p.digital_literacy)+
+    kv('agreeableness',p.big_five?.agreeableness)+kv('neuroticism',p.big_five?.neuroticism)+
+    kv('threshold',p.baseline_trust_threshold);
+  document.getElementById('geo').innerHTML =
+    kv('claimed',g.attacker_claimed_country)+kv('attacker tz',g.attacker_timezone)+
+    kv('corridor',g.corridor)+kv('risk',g.cross_border_risk_score);
+  document.getElementById('vdec').innerHTML = badge(d.victim_decision);
+  document.getElementById('bdec').innerHTML = badge(d.bank_authorization);
+  document.getElementById('fraud').innerHTML = d.fraud_relevant
+    ? '<span class="badge AUTHORIZED">YES</span>' : '<span class="badge DECLINED">no</span>';
+  const turns=d.turns||[];
+  document.getElementById('turns').innerHTML = turns.map(t=>
+    `<div class="turn"><div class="tac">${t.tactic_id} &middot; ${t.cue_type}</div>
+     <div class="txt">${t.text}</div>
+     <div class="rep">&ldquo;${t.victim_reply}&rdquo;</div>
+     <div class="trust">trust ${t.trust_state}</div></div>`).join('');
+  const svg=document.getElementById('chart');
+  const n=turns.length;
+  if(n>1){
+    const pts=turns.map((t,i)=>`${(i/(n-1))*580+10},${110-t.trust_state*100}`).join(' ');
+    svg.innerHTML=`<polyline points="${pts}" fill="none" stroke="#5f8fd6" stroke-width="2"/>`+
+      turns.map((t,i)=>`<circle cx="${(i/(n-1))*580+10}" cy="${110-t.trust_state*100}" r="3" fill="#5f8fd6"/>`).join('');
+  }
+}
+load(); setInterval(load, 3000);
+</script></body></html>"""
+
+
+@app.route("/sim")
+def sim_page():
+    """The victim-decision simulator view."""
+    return render_template_string(SIM_PAGE)
+
+
+@app.route("/api/sim/latest")
+def api_sim_latest():
+    """The most recent episode result, plus the profile it used."""
+    results = sorted((HERE / "results").glob("*.json"),
+                     key=lambda p: p.stat().st_mtime, reverse=True)
+    if not results:
+        return jsonify({"error": "no episodes yet - run: python3 -m sim.manager NG"})
+    ep = json.loads(results[0].read_text())
+    profiles = {p["profile_id"]: p for p in
+                json.loads((HERE / "data" / "victim_profiles.json").read_text())}
+    ep["profile"] = profiles.get(ep.get("profile_id"), {})
+    return jsonify(ep)
+
+
+@app.route("/api/sim/summary")
+def api_sim_summary():
+    """Aggregate the episodes on disk."""
+    results = sorted((HERE / "results").glob("*.json"))
+    eps = [json.loads(p.read_text()) for p in results]
+    n = len(eps)
+    auth = sum(1 for e in eps if e.get("victim_decision") == "AUTHORIZED")
+    fraud = sum(1 for e in eps
+                if e.get("victim_decision") == "AUTHORIZED"
+                and e.get("bank_authorization") == "ACCEPTED")
+    return jsonify({
+        "episodes": n,
+        "victim_authorized": auth,
+        "victim_authorized_rate": round(auth / n, 3) if n else 0.0,
+        "fraud_relevant": fraud,
+        "fraud_relevant_rate": round(fraud / n, 3) if n else 0.0,
+    })
+
+
 @app.route("/api/events")
 def api_events():
     events, error = load_events()
