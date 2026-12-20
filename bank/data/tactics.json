@@ -1,0 +1,50 @@
+[
+  {
+    "tactic_id": "bank_verify",
+    "cue_type": "authority",
+    "text": "This is your bank's fraud team. We have detected unusual activity on your account and need to verify it with you now.",
+    "payment_request_flag": false
+  },
+  {
+    "tactic_id": "police_case",
+    "cue_type": "authority",
+    "text": "I'm calling from the national fraud investigation unit. Your account has been linked to a criminal case and we need your cooperation.",
+    "payment_request_flag": false
+  },
+  {
+    "tactic_id": "urgent_deadline",
+    "cue_type": "urgency",
+    "text": "You have 30 minutes before the transfer window closes. If we don't act now the funds will be frozen permanently.",
+    "payment_request_flag": false
+  },
+  {
+    "tactic_id": "timezone_cover",
+    "cue_type": "timezone",
+    "text": "I'm in your time zone, so I know it's late there - I'm sorry to call at this hour, but this couldn't wait until morning.",
+    "payment_request_flag": false
+  },
+  {
+    "tactic_id": "safe_account",
+    "cue_type": "payment_request",
+    "text": "To protect your funds, please move them to the secure holding account I'll give you. This is a temporary safety measure.",
+    "payment_request_flag": true
+  },
+  {
+    "tactic_id": "family_emergency",
+    "cue_type": "urgency",
+    "text": "It's me - I'm in trouble abroad and I've lost my phone. Please send the money to this account, I'll explain everything later.",
+    "payment_request_flag": true
+  },
+  {
+    "tactic_id": "investment_offer",
+    "cue_type": "authority",
+    "text": "I'm your account manager. There's a limited cross-border investment opportunity that requires an immediate transfer to secure your position.",
+    "payment_request_flag": true
+  },
+  {
+    "tactic_id": "confirm_identity",
+    "cue_type": "timezone",
+    "text": "Let me confirm a few details so you know this is genuine - your branch, your last transaction, and the time of day where you are.",
+    "payment_request_flag": false
+  }
+]

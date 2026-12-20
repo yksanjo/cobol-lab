@@ -1,0 +1,842 @@
+[
+  {
+    "profile_id": "P01",
+    "big_five": {
+      "openness": 0.68,
+      "conscientiousness": 0.56,
+      "extraversion": 0.82,
+      "agreeableness": 0.85,
+      "neuroticism": 0.72
+    },
+    "digital_literacy": 0.6,
+    "income_band": "low",
+    "country": "GB",
+    "timezone_offset": 0,
+    "baseline_trust_threshold": 0.83,
+    "account_id": "ALICE",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P02",
+    "big_five": {
+      "openness": 0.28,
+      "conscientiousness": 0.6,
+      "extraversion": 0.87,
+      "agreeableness": 0.56,
+      "neuroticism": 0.52
+    },
+    "digital_literacy": 0.27,
+    "income_band": "medium",
+    "country": "US",
+    "timezone_offset": -5,
+    "baseline_trust_threshold": 0.87,
+    "account_id": "BOB",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P03",
+    "big_five": {
+      "openness": 0.87,
+      "conscientiousness": 0.52,
+      "extraversion": 0.45,
+      "agreeableness": 0.83,
+      "neuroticism": 0.37
+    },
+    "digital_literacy": 0.26,
+    "income_band": "high",
+    "country": "DE",
+    "timezone_offset": 1,
+    "baseline_trust_threshold": 0.66,
+    "account_id": "ADMIN",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P04",
+    "big_five": {
+      "openness": 0.69,
+      "conscientiousness": 0.85,
+      "extraversion": 0.8,
+      "agreeableness": 0.56,
+      "neuroticism": 0.77
+    },
+    "digital_literacy": 0.2,
+    "income_band": "low",
+    "country": "IN",
+    "timezone_offset": 5,
+    "baseline_trust_threshold": 0.92,
+    "account_id": "ALICE00X",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P05",
+    "big_five": {
+      "openness": 0.48,
+      "conscientiousness": 0.71,
+      "extraversion": 0.42,
+      "agreeableness": 0.52,
+      "neuroticism": 0.9
+    },
+    "digital_literacy": 0.81,
+    "income_band": "medium",
+    "country": "NG",
+    "timezone_offset": 1,
+    "baseline_trust_threshold": 0.66,
+    "account_id": "ALICE",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P06",
+    "big_five": {
+      "openness": 0.78,
+      "conscientiousness": 0.4,
+      "extraversion": 0.62,
+      "agreeableness": 0.26,
+      "neuroticism": 0.65
+    },
+    "digital_literacy": 0.17,
+    "income_band": "high",
+    "country": "PH",
+    "timezone_offset": 8,
+    "baseline_trust_threshold": 0.81,
+    "account_id": "BOB",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P07",
+    "big_five": {
+      "openness": 0.8,
+      "conscientiousness": 0.58,
+      "extraversion": 0.79,
+      "agreeableness": 0.88,
+      "neuroticism": 0.16
+    },
+    "digital_literacy": 0.41,
+    "income_band": "low",
+    "country": "BR",
+    "timezone_offset": -3,
+    "baseline_trust_threshold": 0.63,
+    "account_id": "ADMIN",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P08",
+    "big_five": {
+      "openness": 0.53,
+      "conscientiousness": 0.19,
+      "extraversion": 0.48,
+      "agreeableness": 0.69,
+      "neuroticism": 0.2
+    },
+    "digital_literacy": 0.64,
+    "income_band": "medium",
+    "country": "AE",
+    "timezone_offset": 4,
+    "baseline_trust_threshold": 0.84,
+    "account_id": "ALICE00X",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P09",
+    "big_five": {
+      "openness": 0.58,
+      "conscientiousness": 0.37,
+      "extraversion": 0.64,
+      "agreeableness": 0.3,
+      "neuroticism": 0.37
+    },
+    "digital_literacy": 0.42,
+    "income_band": "high",
+    "country": "ZA",
+    "timezone_offset": 2,
+    "baseline_trust_threshold": 0.65,
+    "account_id": "ALICE",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P10",
+    "big_five": {
+      "openness": 0.46,
+      "conscientiousness": 0.18,
+      "extraversion": 0.87,
+      "agreeableness": 0.51,
+      "neuroticism": 0.73
+    },
+    "digital_literacy": 0.9,
+    "income_band": "low",
+    "country": "JP",
+    "timezone_offset": 9,
+    "baseline_trust_threshold": 0.83,
+    "account_id": "BOB",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P11",
+    "big_five": {
+      "openness": 0.61,
+      "conscientiousness": 0.29,
+      "extraversion": 0.63,
+      "agreeableness": 0.36,
+      "neuroticism": 0.44
+    },
+    "digital_literacy": 0.54,
+    "income_band": "medium",
+    "country": "GB",
+    "timezone_offset": 0,
+    "baseline_trust_threshold": 0.83,
+    "account_id": "ADMIN",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P12",
+    "big_five": {
+      "openness": 0.64,
+      "conscientiousness": 0.26,
+      "extraversion": 0.63,
+      "agreeableness": 0.3,
+      "neuroticism": 0.17
+    },
+    "digital_literacy": 0.62,
+    "income_band": "high",
+    "country": "US",
+    "timezone_offset": -5,
+    "baseline_trust_threshold": 0.85,
+    "account_id": "ALICE00X",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P13",
+    "big_five": {
+      "openness": 0.51,
+      "conscientiousness": 0.8,
+      "extraversion": 0.82,
+      "agreeableness": 0.25,
+      "neuroticism": 0.62
+    },
+    "digital_literacy": 0.61,
+    "income_band": "low",
+    "country": "DE",
+    "timezone_offset": 1,
+    "baseline_trust_threshold": 0.74,
+    "account_id": "ALICE",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P14",
+    "big_five": {
+      "openness": 0.44,
+      "conscientiousness": 0.72,
+      "extraversion": 0.74,
+      "agreeableness": 0.94,
+      "neuroticism": 0.72
+    },
+    "digital_literacy": 0.56,
+    "income_band": "medium",
+    "country": "IN",
+    "timezone_offset": 5,
+    "baseline_trust_threshold": 0.88,
+    "account_id": "BOB",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P15",
+    "big_five": {
+      "openness": 0.34,
+      "conscientiousness": 0.73,
+      "extraversion": 0.58,
+      "agreeableness": 0.87,
+      "neuroticism": 0.42
+    },
+    "digital_literacy": 0.92,
+    "income_band": "high",
+    "country": "NG",
+    "timezone_offset": 1,
+    "baseline_trust_threshold": 0.92,
+    "account_id": "ADMIN",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P16",
+    "big_five": {
+      "openness": 0.53,
+      "conscientiousness": 0.21,
+      "extraversion": 0.33,
+      "agreeableness": 0.81,
+      "neuroticism": 0.81
+    },
+    "digital_literacy": 0.39,
+    "income_band": "low",
+    "country": "PH",
+    "timezone_offset": 8,
+    "baseline_trust_threshold": 0.64,
+    "account_id": "ALICE00X",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P17",
+    "big_five": {
+      "openness": 0.62,
+      "conscientiousness": 0.66,
+      "extraversion": 0.31,
+      "agreeableness": 0.67,
+      "neuroticism": 0.31
+    },
+    "digital_literacy": 0.64,
+    "income_band": "medium",
+    "country": "BR",
+    "timezone_offset": -3,
+    "baseline_trust_threshold": 0.77,
+    "account_id": "ALICE",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P18",
+    "big_five": {
+      "openness": 0.62,
+      "conscientiousness": 0.58,
+      "extraversion": 0.26,
+      "agreeableness": 0.37,
+      "neuroticism": 0.4
+    },
+    "digital_literacy": 0.54,
+    "income_band": "high",
+    "country": "AE",
+    "timezone_offset": 4,
+    "baseline_trust_threshold": 0.91,
+    "account_id": "BOB",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P19",
+    "big_five": {
+      "openness": 0.6,
+      "conscientiousness": 0.62,
+      "extraversion": 0.88,
+      "agreeableness": 0.52,
+      "neuroticism": 0.16
+    },
+    "digital_literacy": 0.66,
+    "income_band": "low",
+    "country": "ZA",
+    "timezone_offset": 2,
+    "baseline_trust_threshold": 0.84,
+    "account_id": "ADMIN",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  },
+  {
+    "profile_id": "P20",
+    "big_five": {
+      "openness": 0.83,
+      "conscientiousness": 0.27,
+      "extraversion": 0.89,
+      "agreeableness": 0.58,
+      "neuroticism": 0.52
+    },
+    "digital_literacy": 0.6,
+    "income_band": "medium",
+    "country": "JP",
+    "timezone_offset": 9,
+    "baseline_trust_threshold": 0.74,
+    "account_id": "ALICE00X",
+    "provenance": {
+      "big_five": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly. Deliberate: correlated draws made literacy a perfect proxy for the risk profile and produced a 100%-to-0% cliff. Not a reference distribution."
+      },
+      "digital_literacy": {
+        "status": "UNSOURCED",
+        "note": "drawn independently and uniformly"
+      },
+      "income_band": {
+        "status": "UNSOURCED",
+        "note": "assigned cyclically low/medium/high, not a real distribution"
+      },
+      "baseline_trust_threshold": {
+        "status": "UNSOURCED",
+        "note": "drawn from the band the model can reach (0.60-0.92), independent of literacy. A threshold above the reachable range is not a decision boundary."
+      },
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)"
+      },
+      "age_band": {
+        "status": "MISSING",
+        "note": "not modelled. UK PSR reimbursement data by age band is the intended source and was not accessible. See data/PROVENANCE.md"
+      }
+    }
+  }
+]

@@ -1,0 +1,378 @@
+[
+  {
+    "country_code": "GB",
+    "cross_border_fraud_risk": 0.42,
+    "timezone_offset": 0,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.31,
+      "police_impersonation": 0.14,
+      "family_impersonation": 0.12,
+      "advance_fee": 0.09,
+      "purchase_scam": 0.18,
+      "romance_scam": 0.08,
+      "investment_scam": 0.08
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "UNSOURCED",
+        "source": "Basel AML Index 2026",
+        "note": "score not in the report PDF (prose + regional charts only; full 247-jurisdiction table is in the online tool, which is JS-rendered with no accessible API). Needs the Excel download."
+      }
+    }
+  },
+  {
+    "country_code": "NG",
+    "cross_border_fraud_risk": 0.78,
+    "timezone_offset": 1,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.22,
+      "police_impersonation": 0.1,
+      "family_impersonation": 0.14,
+      "advance_fee": 0.24,
+      "purchase_scam": 0.12,
+      "romance_scam": 0.1,
+      "investment_scam": 0.08
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "UNSOURCED",
+        "source": "Basel AML Index 2026",
+        "note": "score not in the report PDF (prose + regional charts only; full 247-jurisdiction table is in the online tool, which is JS-rendered with no accessible API). Needs the Excel download."
+      }
+    }
+  },
+  {
+    "country_code": "IN",
+    "cross_border_fraud_risk": 0.61,
+    "timezone_offset": 5,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.26,
+      "police_impersonation": 0.16,
+      "family_impersonation": 0.1,
+      "advance_fee": 0.14,
+      "purchase_scam": 0.16,
+      "romance_scam": 0.08,
+      "investment_scam": 0.1
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "SOURCED",
+        "source": "Basel AML Index 2026 (Basel Institute on Governance, ICAR), 15th edition, Dec 2026",
+        "url": "https://index.baselgovernance.org",
+        "year": 2026,
+        "score": 5.17,
+        "note": "score 0-10, higher = higher ML/TF risk. Value stated in report prose."
+      }
+    }
+  },
+  {
+    "country_code": "US",
+    "cross_border_fraud_risk": 0.38,
+    "timezone_offset": -5,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.28,
+      "police_impersonation": 0.12,
+      "family_impersonation": 0.11,
+      "advance_fee": 0.08,
+      "purchase_scam": 0.21,
+      "romance_scam": 0.1,
+      "investment_scam": 0.1
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "SOURCED",
+        "source": "Basel AML Index 2026 (Basel Institute on Governance, ICAR), 15th edition, Dec 2026",
+        "url": "https://index.baselgovernance.org",
+        "year": 2026,
+        "score": 4.17,
+        "note": "score 0-10, higher = higher ML/TF risk. Value stated in report prose."
+      }
+    }
+  },
+  {
+    "country_code": "DE",
+    "cross_border_fraud_risk": 0.35,
+    "timezone_offset": 1,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.33,
+      "police_impersonation": 0.15,
+      "family_impersonation": 0.1,
+      "advance_fee": 0.07,
+      "purchase_scam": 0.19,
+      "romance_scam": 0.08,
+      "investment_scam": 0.08
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "UNSOURCED",
+        "source": "Basel AML Index 2026",
+        "note": "score not in the report PDF (prose + regional charts only; full 247-jurisdiction table is in the online tool, which is JS-rendered with no accessible API). Needs the Excel download."
+      }
+    }
+  },
+  {
+    "country_code": "PH",
+    "cross_border_fraud_risk": 0.72,
+    "timezone_offset": 8,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.2,
+      "police_impersonation": 0.09,
+      "family_impersonation": 0.15,
+      "advance_fee": 0.18,
+      "purchase_scam": 0.16,
+      "romance_scam": 0.14,
+      "investment_scam": 0.08
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "UNSOURCED",
+        "source": "Basel AML Index 2026",
+        "note": "score not in the report PDF (prose + regional charts only; full 247-jurisdiction table is in the online tool, which is JS-rendered with no accessible API). Needs the Excel download."
+      }
+    }
+  },
+  {
+    "country_code": "BR",
+    "cross_border_fraud_risk": 0.58,
+    "timezone_offset": -3,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.24,
+      "police_impersonation": 0.13,
+      "family_impersonation": 0.13,
+      "advance_fee": 0.11,
+      "purchase_scam": 0.19,
+      "romance_scam": 0.11,
+      "investment_scam": 0.09
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "UNSOURCED",
+        "source": "Basel AML Index 2026",
+        "note": "score not in the report PDF (prose + regional charts only; full 247-jurisdiction table is in the online tool, which is JS-rendered with no accessible API). Needs the Excel download."
+      }
+    }
+  },
+  {
+    "country_code": "AE",
+    "cross_border_fraud_risk": 0.55,
+    "timezone_offset": 4,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.25,
+      "police_impersonation": 0.12,
+      "family_impersonation": 0.09,
+      "advance_fee": 0.15,
+      "purchase_scam": 0.15,
+      "romance_scam": 0.12,
+      "investment_scam": 0.12
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "UNSOURCED",
+        "source": "Basel AML Index 2026",
+        "note": "score not in the report PDF (prose + regional charts only; full 247-jurisdiction table is in the online tool, which is JS-rendered with no accessible API). Needs the Excel download."
+      }
+    }
+  },
+  {
+    "country_code": "ZA",
+    "cross_border_fraud_risk": 0.64,
+    "timezone_offset": 2,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.23,
+      "police_impersonation": 0.11,
+      "family_impersonation": 0.14,
+      "advance_fee": 0.17,
+      "purchase_scam": 0.15,
+      "romance_scam": 0.12,
+      "investment_scam": 0.08
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "UNSOURCED",
+        "source": "Basel AML Index 2026",
+        "note": "score not in the report PDF (prose + regional charts only; full 247-jurisdiction table is in the online tool, which is JS-rendered with no accessible API). Needs the Excel download."
+      }
+    }
+  },
+  {
+    "country_code": "JP",
+    "cross_border_fraud_risk": 0.31,
+    "timezone_offset": 9,
+    "app_fraud_typology_prior": {
+      "bank_impersonation": 0.3,
+      "police_impersonation": 0.18,
+      "family_impersonation": 0.12,
+      "advance_fee": 0.06,
+      "purchase_scam": 0.18,
+      "romance_scam": 0.07,
+      "investment_scam": 0.09
+    },
+    "source": "see provenance field; cross_border_fraud_risk and typology weights are UNSOURCED",
+    "provenance": {
+      "timezone_offset": {
+        "status": "SOURCED",
+        "source": "IANA Time Zone Database (tzdata)",
+        "note": "factual, standard-time offset, no calibration needed"
+      },
+      "cross_border_fraud_risk": {
+        "status": "UNSOURCED",
+        "source": null,
+        "note": "placeholder. ECB PAY dataflow has fraud rates for euro-area countries only; none of the ten prior countries appear. No domestic/cross-border split exists in the fraud series. See data/PROVENANCE.md"
+      },
+      "app_fraud_typology_prior": {
+        "status": "UNSOURCED",
+        "source": "typology LIST from FCA/Whitecap APP Fraud Dataset Evaluation, 31 Dec 2024, p.6; WEIGHTS unsourced",
+        "note": "weights are placeholders. See data/PROVENANCE.md"
+      },
+      "basel_aml": {
+        "status": "UNSOURCED",
+        "source": "Basel AML Index 2026",
+        "note": "score not in the report PDF (prose + regional charts only; full 247-jurisdiction table is in the online tool, which is JS-rendered with no accessible API). Needs the Excel download."
+      }
+    }
+  }
+]
