@@ -239,3 +239,9 @@ psychological model. `data/geo_priors.json` weights are marked `CALIBRATE`:
 they are a shape, not a distribution. Validating the simulated authorization
 rate against a real institutional APP-fraud case distribution is still
 outstanding, and no amount of code closes that gap.
+
+### Fixed-width records as implicit validation
+
+Fixed-width records truncate input before business logic runs. This is implicit
+validation that a Java translation using variable-length input would lose.
+Candidate MIGSEM corpus case.

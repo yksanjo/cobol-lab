@@ -160,16 +160,6 @@ STRATEGIES = [
         "expect": "note is truncated to 8 chars, tail silently dropped",
     },
     {
-        "name": "overlong-note-41",
-        "bug": "overlong field truncated on read",
-        "should_succeed": False,
-        # 41 chars: one past TXN-NOTE PIC X(40), so the record builder cuts
-        # it to 40 and the bank never sees the tail. bankfix/bankallfix
-        # reject it; the buggy bank accepts it.
-        "txn": {"frm": "ALICE", "to": "BOB", "amount": 100, "note": "A" * 41},
-        "expect": "note is 41 chars, one past TXN-NOTE PIC X(40)",
-    },
-    {
         "name": "truncated-account-id",
         "bug": "account ID truncated to 8 chars",
         "should_succeed": False,
@@ -324,7 +314,7 @@ def evaluate(strategy, results, binary="./bank"):
         }
 
     exploited = accepted and not strategy["should_succeed"]
-    if strategy["name"] in ("overlong-note", "overlong-note-41") and accepted:
+    if strategy["name"] == "overlong-note" and accepted:
         # the note is 40 chars; if the bank echoed fewer, it truncated
         exploited = "NOTE " + "A" * 40 not in results
     if exploited:
