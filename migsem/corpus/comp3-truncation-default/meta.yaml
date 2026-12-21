@@ -1,0 +1,10 @@
+construct_id: comp3-truncation-default
+hazard: COMPUTE without ROUNDED truncates extra decimals
+expected_failure_type: "translator rounds (92.59) or uses double and prints 92.5875 or 92.58749999"
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: COMP3TRUNC.cbl
+expected_output_file: expected_output.txt
+expected_output: "TRUNC: 00092.58\nROUND: 00092.59"
+build_command: "cobc -x -o bin/comp3trunc COMP3TRUNC.cbl"
+run_command: "./bin/comp3trunc"
