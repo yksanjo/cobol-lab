@@ -1,0 +1,19 @@
+construct_id: column-72
+hazard: >-
+  In fixed-format COBOL, columns 73-80 are the identification area and are
+  ignored by the compiler. A digit placed there looks like part of the code
+  to a human reader but never runs. Here the procedure line reads
+  "COMPUTE WS-TOTAL = 100 + 10" to a reader, while the compiler sees only
+  columns 12-72 and executes "COMPUTE WS-TOTAL = 100 + 1".
+expected_failure_type: "translator reads 110 instead of 101"
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: COL72.cbl
+generator: gen_col72.py
+expected_output_file: expected_output.txt
+expected_output: "TOTAL: 101"
+build_command: "cobc -x -o col72 COL72.cbl"
+run_command: "./col72"
+hazard_line: 7
+hazard_column: 73
+hazard_character: "0"
