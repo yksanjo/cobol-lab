@@ -1,0 +1,23 @@
+construct_id: fixed-width-record-truncation
+hazard: >-
+  COBOL reads input by position, not by delimiter. The record layout
+  01 TXN-REC (TXN-ID PIC X(4), TXN-AMT PIC 9(6)) is 10 bytes, so bytes
+  past position 10 are ignored. The input line "ACCT00012345EXTRA" is 17
+  bytes; the compiler silently truncates it to "ACCT000123", so the record
+  layout itself validates the input. The trailing "45EXTRA" never reaches
+  the program and no error is raised (file status 06 = record length
+  mismatch warning, not a failure).
+expected_failure_type: "translator parses the whole line and reads AMT as 00012345 or fails"
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: FWREC.cbl
+input_file: input/txn.dat
+input_line: "ACCT00012345EXTRA"
+record_layout: "TXN-ID PIC X(4) + TXN-AMT PIC 9(6) = 10 bytes"
+expected_output_file: expected_output.txt
+expected_output: "ID: ACCT AMT: 000123 STATUS: 06"
+expected_id: "ACCT"
+expected_amt: "000123"
+observed_status: "06"
+build_command: "cobc -x -o bin/fwrec FWREC.cbl"
+run_command: "./bin/fwrec"

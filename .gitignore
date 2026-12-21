@@ -10,3 +10,4 @@ __pycache__/
 /bank/events.jsonl
 /bank/banktrunc
 bank/results/
+migsem/corpus/**/bin/
