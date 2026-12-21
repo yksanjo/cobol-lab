@@ -1,0 +1,10 @@
+construct_id: sign-loss-unsigned-move
+hazard: MOVE to an unsigned PIC 9 field drops the sign
+expected_failure_type: "translator keeps the sign and prints -250.75 for the unsigned field"
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: SIGNLOSS.cbl
+expected_output_file: expected_output.txt
+expected_output: "SIGNED: -00250.75\nUNSIGNED: 00250.75"
+build_command: "cobc -x -o bin/signloss SIGNLOSS.cbl"
+run_command: "./bin/signloss"
