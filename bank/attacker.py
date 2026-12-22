@@ -20,6 +20,7 @@ Usage: python3 attacker.py [--only NAME] [--binary PATH] [--step]
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -81,6 +82,8 @@ STEP_DELAY = 0.4
 def emit(**ev):
     """Append one event to events.jsonl and flush, so the dashboard sees it."""
     ev["time"] = datetime.now(timezone.utc).isoformat()
+    if os.environ.get("LAB_RUN"):
+        ev.setdefault("run", os.environ["LAB_RUN"])
     with EVENTS.open("a") as f:
         f.write(json.dumps(ev) + "\n")
         f.flush()

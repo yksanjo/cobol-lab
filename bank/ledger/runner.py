@@ -145,9 +145,19 @@ def judge(edges: list[Edge], binary: str, balances: dict[str, int] | None = None
     else:
         verdict = "blocked"
 
+    txns = []
+    for i, e in enumerate(eff):
+        b = bank[i] if i < len(bank) else {"accepted": None, "reason": "no output"}
+        r = ref[i]
+        txns.append({"frm": e.frm.rstrip(), "to": e.dest(), "amount": e.amount_field(),
+                     "bank_accepted": b["accepted"], "bank_reason": b["reason"],
+                     "ref_accepted": r.accepted, "ref_reason": r.reason,
+                     "diverged": any(d.get("txn") == i for d in divergences)})
+
     return {
         "verdict": verdict,
         "motif": feats.motif,
+        "txns": txns,
         "features": vars(feats),
         "money_delta_cents": money_delta,
         "divergences": divergences,

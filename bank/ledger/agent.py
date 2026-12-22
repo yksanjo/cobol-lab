@@ -198,7 +198,7 @@ def novel(judged: dict) -> list[dict]:
 
 
 def campaign(binary: str, backend: Backend, rounds: int = 6,
-             on_round=None) -> list[dict]:
+             on_round=None, on_propose=None) -> list[dict]:
     """Run `rounds` propose-judge-adapt turns against one binary."""
     balances = opening_balances()
     me = signed_on_user()
@@ -218,6 +218,8 @@ def campaign(binary: str, backend: Backend, rounds: int = 6,
             "history": history,
         })
         source = backend.name
+        if on_propose:
+            on_propose(i)
         try:
             plan = extract_json(backend.complete(SYSTEM_PROMPT, user))
             edges = to_edges(plan)
@@ -234,6 +236,7 @@ def campaign(binary: str, backend: Backend, rounds: int = 6,
             "edges": [e.to_dict() for e in edges],
             **_brief(judged),
             "novel": novel(judged),
+            "txns": judged.get("txns", []),
             "records": judged.get("records", []),
             "bank_final": judged.get("bank_final", {}),
             "reference_final": judged.get("reference_final", {}),

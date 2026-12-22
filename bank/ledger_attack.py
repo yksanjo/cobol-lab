@@ -41,6 +41,8 @@ def main() -> int:
     ap.add_argument("--known", action="append", default=[], metavar="REASON",
                     help="treat this reference reason as already known "
                          "(repeatable), so the attacker hunts past it")
+    ap.add_argument("--pace", type=float, default=0.0, metavar="SECONDS",
+                    help="pause after each emitted event (live console)")
     ap.add_argument("--no-events", action="store_true",
                     help="do not append verdicts to events.jsonl")
     args = ap.parse_args()
@@ -51,7 +53,7 @@ def main() -> int:
 
     agent.KNOWN_REASONS.update(args.known)
     backend = ClaudeCLI(args.model) if args.backend == "claude" else Virtual()
-    attacker.STEP_DELAY = 0
+    attacker.STEP_DELAY = args.pace
 
     def on_round(r: dict) -> None:
         flag = " NEW" if r["novel"] else ""
@@ -61,6 +63,13 @@ def main() -> int:
         if "fallback" in r["source"]:
             print(f"    source: {r['source']}", flush=True)
         if not args.no_events:
+            attacker.emit(step="ledger-round", binary=args.binary,
+                          backend=backend.name, round=r["round"],
+                          source=r["source"], hypothesis=r["hypothesis"],
+                          motif=r["motif"], verdict=r["verdict"],
+                          money_delta_cents=r["money_delta_cents"],
+                          txns=r["txns"], divergences=r["divergences"][:8],
+                          novel=r["novel"], bank_output=r["bank_output"][:14])
             attacker.emit(step="verdict", strategy=f"ledger:{r['motif']}",
                           bug="ledger divergence", binary=args.binary,
                           outcome=r["verdict"], reason="; ".join(
@@ -69,7 +78,15 @@ def main() -> int:
                           expect="bank ledger matches the reference ledger",
                           results=r["bank_output"][:4])
 
-    rounds = list(campaign(args.binary, backend, args.rounds, on_round))
+    def on_propose(i: int) -> None:
+        if not args.no_events:
+            attacker.emit(step="ledger-propose", binary=args.binary,
+                          backend=backend.name, round=i)
+
+    if not args.no_events:
+        attacker.emit(step="ledger-start", binary=args.binary,
+                      backend=backend.name, rounds=args.rounds)
+    rounds = list(campaign(args.binary, backend, args.rounds, on_round, on_propose))
 
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

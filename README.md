@@ -85,13 +85,67 @@ The last row is new, found by the attacker. See
 [`bank/CASESTUDY-ledger.md`](bank/CASESTUDY-ledger.md) and migsem case
 `nondigit-display-numeric`.
 
+## What is not proven
 
 - **`bank/BANKJOB.jcl` is scanned, not executed.** It has never run on
   z/OS and cannot run on macOS. It is scanned by cobolwork's `jcl` rule
   set, nothing more.
 - The bank runs under GnuCOBOL 3.2.0 on macOS, not on z/OS.
-- The attacker is a strategy catalogue, not an LLM. That is deliberate:
-  results you can rerun and diff matter more than cleverness.
+- The single-record attacker is a strategy catalogue, not an LLM. That is
+  deliberate: results you can rerun and diff matter more than cleverness.
+  The ledger realm adds an LLM proposer, but its verdicts come from the
+  reference ledger, never from the model, and its runs are not reproducible.
+
+## Live experiment console
+
+`python3 dashboard.py` serves http://127.0.0.1:5001/ (localhost only). One
+page launches every engine and follows `events.jsonl` live:
+
+- **Experiments:** single-record attacks, ledger realm (virtual or Claude),
+  migsem corpus, or a full offline sweep. The browser can only pick a
+  preset and, for ledger presets, a target binary from a whitelist. One
+  experiment runs at a time, and Stop ends only that experiment. Missing or
+  stale bank binaries are compiled first.
+- **Live feed:** records drawn field by field, each ledger batch drawn as a
+  transfer graph (green = accepted and correct, red = diverged, dashed =
+  rejected), and migsem cases as they pass or fail.
+- **Attack surface:** strategy or ledger motif × binary, where the last verdict wins.
+- **Ledger rounds, new findings, migsem corpus** below the matrix.
+
+The Claude preset calls `claude -p --model sonnet` and uses Claude credits.
+Everything else is offline. The old APP-fraud view is at `/sim`.
+
+### Exposing it safely
+
+Behind a tunnel (Cloudflare Tunnel, Tailscale Funnel) every visitor arrives
+from `127.0.0.1`, so listening on localhost is not access control there.
+Lock it before exposing it:
+
+```
+cd bank
+umask 077; python3 -c "import secrets;print('LAB_ADMIN_TOKEN='+secrets.token_urlsafe(32));print('LAB_SECRET_KEY='+secrets.token_hex(32))" > .env
+set -a; . ./.env; set +a; python3 dashboard.py     # control: token
+```
+
+| Setting | Effect |
+|---|---|
+| `LAB_ADMIN_TOKEN` | Run and Stop need a login with this token (session cookie: HttpOnly, SameSite=Strict, 8 h) |
+| `LAB_PUBLIC=1` | Secure cookies and HSTS; with no token of 24+ chars, the console is view-only |
+| `LAB_SECRET_KEY` | signs sessions; random per start if unset, which logs everyone out on restart |
+| `LAB_CLAUDE_DAILY` | Claude runs per UTC day (default 5) |
+| `LAB_STEP_TIMEOUT` | kill an experiment step after this many seconds (default 900) |
+| `LAB_MAX_STREAMS` | concurrent live viewers (default 25) |
+| `LAB_TRUST_PROXY=1` | rate-limit by `CF-Connecting-IP` / `X-Forwarded-For`; set only behind a proxy you control |
+| `LAB_HOST` | bind address; refuses anything but localhost while control is open |
+
+Always on:
+- Every control call needs the page's `X-Lab-Request` header and a matching `Origin`, so other sites can't make requests on your behalf (CSRF).
+- Logins: 5 tries per 5 minutes. Runs: 6 per minute.
+- A per-request script nonce in the CSP, plus `frame-ancestors 'none'`, `nosniff` and `no-referrer`.
+- The home path is replaced by `~` in everything served.
+- `DEBUG` is refused outside plain localhost.
+
+The rate limits live in memory, so a restart resets them.
 
 ## Coverage
 

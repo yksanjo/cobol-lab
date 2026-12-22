@@ -10,7 +10,8 @@ for d in */; do
   if ! cobc -x -o "$d/bin/case" "$src" 2>"$d/bin/cobc.err"; then
     echo "FAIL $d (compile)"; cat "$d/bin/cobc.err"; fail=1; continue
   fi
-  got=$(cd "$d" && ./bin/case 2>&1)
+  # compare stdout only; stderr (runtime warnings) goes to bin/stderr
+  got=$(cd "$d" && ./bin/case 2>bin/stderr)
   if [ "$got" = "$(cat "$d/expected_output.txt")" ]; then
     echo "PASS $d"
   else

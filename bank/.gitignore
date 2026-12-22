@@ -7,3 +7,6 @@ bankfix
 banktrunc
 banktruncfix
 bankallfix
+
+# local secrets (LAB_ADMIN_TOKEN, LAB_SECRET_KEY)
+.env
