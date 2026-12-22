@@ -669,6 +669,17 @@ td.c.EXPLOITED{background:rgba(255,93,93,.07)}
 .legend span::before{content:"";display:inline-block;width:14px;height:2px;margin-right:5px;vertical-align:middle;background:currentColor}
 .legend .g{color:var(--ok)} .legend .r{color:var(--bad)} .legend .x{color:var(--dim)}
 .full{margin-top:16px}
+.intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;background:linear-gradient(135deg,rgba(199,146,255,.08),rgba(122,167,255,.05));
+  border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.intro h3{margin:0 0 6px;font-size:15px}
+.intro p{margin:0 0 8px;color:var(--muted);font-size:13px}
+.intro .hl{font-size:14px;color:var(--fg)}
+.intro .hl b{color:var(--new)}
+.intro .links a{margin-right:14px;font-size:12.5px}
+.intro dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px;align-items:center}
+.intro dd{margin:0;color:var(--muted)}
+.intro .fine{font-size:11.5px;color:var(--dim);margin-top:8px}
+@media (max-width:900px){.intro{grid-template-columns:1fr}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-top:16px;align-items:start}
 .progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:8px}
 .progress i{display:block;height:100%;background:var(--ok);transition:width .4s}
@@ -683,6 +694,30 @@ td.c.EXPLOITED{background:rgba(255,93,93,.07)}
   <span id="status" class="pill"><span class="dot"></span><span>idle</span></span>
   <button id="stop" class="danger" disabled>Stop</button>
 </header>
+
+<section class="intro" aria-label="About this page">
+  <div>
+    <h3>What you are looking at</h3>
+    <p>A sandbox that attacks a <b>fake</b> COBOL batch bank and checks where its ledger stops adding up.
+       Attacks run live: single crafted records, batches of transfers drawn as graphs, and a corpus of
+       COBOL behaviours that code translators get wrong.</p>
+    <p class="hl">Headline finding: the bank with every planted bug fixed accepts a record that reads
+       <b>1.00</b> and moves <b>24.00</b>. Nothing checks that <code>TXN-AMOUNT</code> is numeric, and a
+       static scanner reports nothing.</p>
+    <div class="links"><a href="https://github.com/yksanjo/cobol-lab/blob/main/bank/CASESTUDY-ledger.md" rel="noopener">Read the case study</a>
+      <a href="https://github.com/yksanjo/cobol-lab" rel="noopener">Code on GitHub</a></div>
+  </div>
+  <div>
+    <dl>
+      <dt><span class="b EXPLOITED">EXPLOITED</span></dt><dd>the bank accepted it and money went wrong</dd>
+      <dt><span class="b blocked">blocked</span></dt><dd>the bank refused it, or matched a correct ledger</dd>
+      <dt><span class="b defended">defended</span></dt><dd>accepted, but no harm done</dd>
+      <dt><span class="b NEW">NEW</span></dt><dd>not explained by any known bug</dd>
+    </dl>
+    <div class="fine">Fake accounts and fake money, nothing connected to a real system. GnuCOBOL 3.2, not IBM z/OS.
+      Experiments are started by the owner; you are watching them live.</div>
+  </div>
+</section>
 
 <div id="kpis" class="kpis"></div>
 
