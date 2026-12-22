@@ -64,7 +64,27 @@ the other two have a 68-char `TXN-REC` and no `TXN-TO-RAW` field, so the
 80-char record would be read as two records — a layout mismatch, not a
 result.
 
-## What is not proven
+## The ledger realm: an LLM attacker that draws transfer graphs
+
+The single-record attacker asks whether the bank accepts one record.
+`bank/ledger_attack.py` asks whether the ledger still adds up after a whole
+batch. A batch is a directed graph of transfers, and its shape is the
+attack: self-loop, cycle, fan-out past a balance, overflow edge, malformed
+field. A reference ledger with running balances and every check judges
+each batch. The proposer is either `claude -p` (tools off, in an empty
+folder) or a deterministic virtual playbook used by the tests.
+
+| Motif | BANKALLFIX | cobolwork 0.9.0 |
+|---|---|---|
+| self-loop (money created) | EXPLOITED | not flagged |
+| fan-out past the balance (no running balance) | EXPLOITED | not flagged |
+| overdraft / overflow edge (sign loss, digit loss) | EXPLOITED | not flagged |
+| **malformed amount: `000000001.00` moves 24.00** | **EXPLOITED** | **not flagged** |
+
+The last row is new, found by the attacker. See
+[`bank/CASESTUDY-ledger.md`](bank/CASESTUDY-ledger.md) and migsem case
+`nondigit-display-numeric`.
+
 
 - **`bank/BANKJOB.jcl` is scanned, not executed.** It has never run on
   z/OS and cannot run on macOS. It is scanned by cobolwork's `jcl` rule
@@ -91,6 +111,12 @@ cobc -x -o banktrunc BANKTRUNC.cbl
 python3 attacker.py                    # vulnerable
 python3 attacker.py --binary ./bankfix # defender
 python3 dashboard.py                   # http://127.0.0.1:5001/
+
+cobc -x -o bankallfix BANKALLFIX.cbl
+python3 ledger_attack.py                       # ledger realm, virtual
+python3 ledger_attack.py --backend claude      # ledger realm, claude -p
+python3 -m pytest tests                        # needs pytest + pydantic
+sh ../migsem/check.sh                          # migsem corpus
 ```
 
 ## Versions tested
