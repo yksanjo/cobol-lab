@@ -11,7 +11,10 @@ Three parts:
 - **`migsem/`** — a migration-semantics corpus: 16 small programs (goal:
   50), each showing one COBOL behaviour that a translation to Java or
   Python plausibly gets wrong. Each output was printed by the compiler and
-  each case has a naive translation that prints something else. See
+  each case has a naive translation that prints something else. Real
+  models do better: Claude Sonnet translated 39 of 48 samples correctly
+  and Haiku 41 of 48. Both failed every time on only two cases: `VALUE` on
+  a `REDEFINES` item, and a GnuCOBOL file status. See
   [`migsem/README.md`](migsem/README.md).
 
 ## What this is for

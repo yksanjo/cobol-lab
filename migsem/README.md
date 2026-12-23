@@ -13,6 +13,7 @@ Java, Python or another language plausibly gets wrong. Each case contains:
 ```sh
 sh migsem/check.sh                     # build, run, compare; naive must differ
 python3 bank/migsem_run.py             # same, streamed to the live console
+python3 migsem/score_translators.py --model sonnet --samples 3   # real models
 python3 migsem/new_case.py new  <case-id> <PROGID>
 python3 migsem/new_case.py show <case-id>
 python3 migsem/new_case.py bless <case-id>
@@ -36,6 +37,55 @@ python3 migsem/new_case.py bless <case-id>
 6. **Say what is not verified.** Everything here is GnuCOBOL 3.2.0 on
    ASCII machines. `zos_verified` stays empty until the case has run on
    IBM Enterprise COBOL.
+
+## Do real models get these wrong? Mostly not.
+
+`score_translators.py` gives a model only the COBOL source (never the
+expected output, notes or `naive.py`), asks for a Python 3 translation of
+the logic, runs it, and compares stdout with the compiler's. The prompt
+names the target, GnuCOBOL 3.2 with default options. 3 samples per case,
+run 2026-12-23:
+
+| | Sonnet | Haiku |
+|---|---|---|
+| correct translations | 39 / 48 | 41 / 48 |
+| cases right in all 3 samples | 12 / 16 | 13 / 16 |
+| answer printed as literals, not translated (scored not correct) | 2 | 0 |
+
+What failed, read translation by translation:
+
+- **redefines-value-ignored: 0 of 6.** Every translation prints `1234`;
+  GnuCOBOL prints `0000`. A consistent, silent mistranslation.
+- **fixed-width-record-truncation: 0 of 6.** For an overlong record the
+  models report file status `00` (Haiku twice `04`); GnuCOBOL reports
+  `06`. Weaker evidence: `06` is GnuCOBOL's code, and IBM's may differ.
+- **intermediate-precision-order: Sonnet 2 of 3.** One translation printed
+  `A * C / B` as `1.00` instead of `100.00`: a real money bug, introduced
+  by the translation.
+- **overpunch-trailing-sign: Sonnet 1 of 3.** One translation displayed the
+  value as `12s` (the stored bytes) where COBOL displays `-123`; another
+  printed precomputed literals.
+- **ebcdic-collating-sequence: Haiku 2 of 3.** One translation was not
+  valid Python.
+
+Everything else, including rounding, binary truncation, padding, the stray
+period, the debugging line, column 72 and the 1.00 -> 24.00 decoding, was
+translated correctly every time. So `naive.py` shows that a hazard exists,
+**not** that current models fall for it: for most cases they do not.
+Short, single-hazard programs with the compiler named are textbook
+questions.
+
+**A harness lesson, kept on record.** The first run asked only for a
+program that prints the same output. Sonnet then worked out the answer and
+printed literals in 44 of 48 cases (`print("BYTES: 12s")`): right output,
+no translation. That run is kept in `results/v1-prompt/`. It shows Sonnet
+knows the semantics, but it is not a translation score. The prompt now
+asks for the logic, and the scorer marks literal-only answers as
+`precomputed`.
+
+Not tested: hazards buried in long, realistic programs; prompts that do
+not name the dialect; vendor translation tools; IBM Enterprise COBOL as
+the reference. Every translation is kept in `results/` for audit.
 
 ## Progress: 16 of 50
 
