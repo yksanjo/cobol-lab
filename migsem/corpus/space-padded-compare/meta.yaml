@@ -1,0 +1,27 @@
+construct_id: space-padded-compare
+group: text
+star: true
+hazard: >-
+  COBOL pads the shorter operand with spaces before an alphanumeric
+  comparison, so a PIC X(6) holding "ABC   " equals the literal "ABC"
+  and equals a PIC X(3) holding "ABC".
+expected_failure_type: >-
+  Java equals() and Python == compare lengths too: "ABC   " is not
+  "ABC". A translator that keeps fixed-width padding (needed for record
+  layouts) breaks every key lookup and IF on codes; one that trims
+  everywhere breaks fields where trailing spaces are data.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: SPACEPAD.cbl
+expected_output_file: expected_output.txt
+expected_output: "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE"
+naive_file: naive.py
+naive_output: "FIELD = LITERAL: FALSE\nX(6) = X(3):     FALSE"
+build_command: "cobc -x -o bin/spacepad SPACEPAD.cbl"
+run_command: "./bin/spacepad"
+flag_variants: >-
+  -std=ibm: same output. This is standard COBOL behaviour.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS: standard padding rule, same output
+  expected. Untested here.
+zos_verified: ""

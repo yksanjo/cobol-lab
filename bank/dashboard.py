@@ -609,7 +609,7 @@ select{font:inherit;font-size:12px;background:var(--bg);color:var(--fg);
 .b{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:5px;letter-spacing:.03em}
 .b.EXPLOITED{background:var(--badbg);color:var(--bad)}
 .b.blocked,.b.defended,.b.pass{background:var(--okbg);color:var(--ok)}
-.b.over-strict,.b.error,.b.fail,.b.compile-error{background:var(--warnbg);color:var(--warn)}
+.b.over-strict,.b.error,.b.fail,.b.compile-error,.b.naive-agrees{background:var(--warnbg);color:var(--warn)}
 .b.na{background:var(--panel2);color:var(--dim)}
 .b.NEW{background:var(--newbg);color:var(--new)}
 .feed{height:640px;overflow:auto;padding:6px 0}
@@ -661,6 +661,10 @@ td.c.EXPLOITED{background:rgba(255,93,93,.07)}
 .ms .hz{color:var(--muted);font-size:12px;margin-top:4px}
 .ms pre{font-family:var(--mono);font-size:11px;background:var(--bg);border:1px solid var(--line);
   border-radius:6px;padding:6px 8px;margin:6px 0 0;white-space:pre-wrap;color:var(--muted)}
+.ms .cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ms .lab{font-size:10.5px;color:var(--dim);margin-top:6px;text-transform:uppercase;letter-spacing:.04em}
+.ms pre.nv{color:var(--warn)}
+@media (max-width:700px){.ms .cmp{grid-template-columns:1fr}}
 .empty{color:var(--dim);font-size:12.5px;padding:14px}
 .ctl{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .ctl input{flex:1;min-width:120px;font:inherit;font-size:12px;background:var(--bg);color:var(--fg);border:1px solid var(--line2);border-radius:6px;padding:6px 8px}
@@ -898,7 +902,8 @@ function migsem(cs){
   $('#migsem').innerHTML=cs.map(c=>`<div class="ms"><div class="k">${badge(c.status)}<code>${esc(c.case)}</code></div>
     <div class="hz">${esc(c.hazard)}</div>
     <div class="hz" style="color:var(--warn)">a translator: ${esc(c.translator_failure)}</div>
-    <pre>${esc(c.got)}</pre></div>`).join('');
+    <div class="cmp"><div><div class="lab">cobc</div><pre>${esc(c.got)}</pre></div>${c.naive!==undefined?
+    `<div><div class="lab">naive translation${c.naive_crashed?' (crashed)':''}</div><pre class="nv">${esc(c.naive)}</pre></div>`:''}</div></div>`).join('');
 }
 function findings(fs){
   if(!fs.length){$('#findings').innerHTML='<div class="empty">None yet. Ledger rounds flag a divergence as new when no known bug explains it.</div>';return}

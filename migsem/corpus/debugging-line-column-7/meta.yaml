@@ -1,0 +1,28 @@
+construct_id: debugging-line-column-7
+group: source
+star: true
+hazard: >-
+  A "D" in column 7 marks a debugging line. It is compiled only when the
+  program says WITH DEBUGGING MODE or the build passes -fdebugging-line;
+  otherwise it is a comment. Here the line MOVE 0 TO WS-FEE is not
+  compiled, so the fee stays 25. Like the column-72 case, the code a
+  reader sees is not the code that runs.
+expected_failure_type: >-
+  A translator that treats only "*" and "/" in column 7 as comments turns
+  the debugging line into code and zeroes the fee.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: DEBUGLN.cbl
+expected_output_file: expected_output.txt
+expected_output: "FEE: 025"
+naive_file: naive.py
+naive_output: "FEE: 000"
+build_command: "cobc -x -o bin/debugln DEBUGLN.cbl"
+run_command: "./bin/debugln"
+flag_variants: >-
+  -fdebugging-line: FEE 000. So the build flags, not the source, decide
+  which statements exist.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS: debugging lines are compiled only WITH
+  DEBUGGING MODE, same output expected. Untested here.
+zos_verified: ""

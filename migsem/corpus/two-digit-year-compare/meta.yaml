@@ -1,0 +1,29 @@
+construct_id: two-digit-year-compare
+group: dates
+star: true
+hazard: >-
+  YYMMDD dates compared as text put 2000-01-01 ("000101") BEFORE
+  1999-12-31 ("991231"). Programs that rely on that, or that window the
+  century explicitly (FUNCTION DATE-TO-YYYYMMDD with a window), have
+  behaviour that depends on the comparison being textual.
+expected_failure_type: >-
+  Parsing into a date type "fixes" the comparison (TRUE), so a
+  translated program processes records in a different order and takes
+  different branches than the system it replaces. strptime's own %y
+  pivot (69) is a different window than the program's.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: YY2K.cbl
+expected_output_file: expected_output.txt
+expected_output: "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101"
+naive_file: naive.py
+naive_output: "000101 AFTER 991231:  TRUE\nWINDOW 1960+50 000101: 20000101"
+build_command: "cobc -x -o bin/yy2k YY2K.cbl"
+run_command: "./bin/yy2k"
+flag_variants: >-
+  -std=ibm: same output. The second line agrees with the naive version
+  only because both windows put 00 in 2000.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS: textual comparison is standard, same
+  output expected. Untested here.
+zos_verified: ""

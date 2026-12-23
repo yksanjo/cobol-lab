@@ -1,0 +1,29 @@
+construct_id: redefines-value-ignored
+group: layout
+star: true
+hazard: >-
+  A VALUE clause on a REDEFINES item is ignored: storage is initialised
+  from the item being redefined (PIC 9(4), so zeros). The program reads
+  "0000", not "1234". The default build gives no diagnostic; only -Wall
+  shows "initial VALUE clause ignored for REDEFINES item". Found while
+  building the nondigit-display-numeric case, where it silently zeroed
+  the test amount.
+expected_failure_type: >-
+  A translator turns each data item into a variable with its own
+  initial value, so it reads "1234" and both lines say 1234.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: REDEFVAL.cbl
+expected_output_file: expected_output.txt
+expected_output: "TXT: 0000\nNUM: 0000"
+naive_file: naive.py
+naive_output: "TXT: 1234\nNUM: 1234"
+build_command: "cobc -x -o bin/redefval REDEFVAL.cbl"
+run_command: "./bin/redefval"
+flag_variants: >-
+  -Wall: warning [-Winitial-value]. Output unchanged.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS: the standard does not allow VALUE on a
+  REDEFINES item in this position; expected to be a compile diagnostic
+  there. Untested here.
+zos_verified: ""

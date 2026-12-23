@@ -1,4 +1,4 @@
-construct_id: column-72
+construct_id: column-72-source-limit
 hazard: >-
   In fixed-format COBOL, columns 73-80 are the identification area and are
   ignored by the compiler. A digit placed there looks like part of the code

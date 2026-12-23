@@ -3,11 +3,16 @@
 A local sandbox for learning COBOL and mainframe security. **Not a real
 bank.** Fake accounts, fake money, no network, no database.
 
-Two parts:
+Three parts:
 
 - **`bank/`** — a GnuCOBOL batch bank with planted bugs, an attacker that
   exploits them, and a defender that fixes them.
 - **root** — a benchmark of what `cobolwork` 0.9.0 detects and misses.
+- **`migsem/`** — a migration-semantics corpus: 16 small programs (goal:
+  50), each showing one COBOL behaviour that a translation to Java or
+  Python plausibly gets wrong. Each output was printed by the compiler and
+  each case has a naive translation that prints something else. See
+  [`migsem/README.md`](migsem/README.md).
 
 ## What this is for
 
@@ -108,6 +113,10 @@ The last row is new, found by the attacker. See
   z/OS and cannot run on macOS. It is scanned by cobolwork's `jcl` rule
   set, nothing more.
 - The bank runs under GnuCOBOL 3.2.0 on macOS, not on z/OS.
+- The migsem corpus is verified on GnuCOBOL 3.2.0 only. Several cases
+  depend on build options (`-fnotrunc`, `-fsign=EBCDIC`,
+  `-fdebugging-line`), and each case's `not_verified` field says what IBM
+  Enterprise COBOL is expected to do. None has run on z/OS yet.
 - The single-record attacker is a strategy catalogue, not an LLM. That is
   deliberate: results you can rerun and diff matter more than cleverness.
   The ledger realm adds an LLM proposer, but its verdicts come from the

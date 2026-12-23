@@ -1,0 +1,29 @@
+construct_id: intermediate-precision-order
+group: numbers
+star: true
+hazard: >-
+  COBOL arithmetic is decimal, and the result is truncated (not rounded)
+  into the target's PICTURE. 100 / 3 * 3 gives 99.99 (33.333... * 3 =
+  99.999... truncated), while 100 * 3 / 3 gives 100.00. The order of the
+  operations changes the money. DIVIDE GIVING into V99 then MULTIPLY
+  truncates at the intermediate step too: 33.33 * 3 = 99.99.
+expected_failure_type: >-
+  Float arithmetic gives 100.0 for both orders and the format rounds,
+  so every line reads 100.00. A translator using BigDecimal without the
+  same scale and RoundingMode.DOWN at each store gets yet another answer.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: INTPREC.cbl
+expected_output_file: expected_output.txt
+expected_output: "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99"
+naive_file: naive.py
+naive_output: "A / B * C: 100.00\nA * C / B: 100.00\nTWO STEPS: 100.00"
+build_command: "cobc -x -o bin/intprec INTPREC.cbl"
+run_command: "./bin/intprec"
+flag_variants: >-
+  -std=ibm: same output.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS: intermediate-result precision rules
+  (ARITH(COMPAT|EXTEND)) decide how many decimals 100 / 3 keeps; the
+  truncation on store is standard. Untested here.
+zos_verified: ""

@@ -1,0 +1,4 @@
+ROUNDED -2.5:  -3
+ROUNDED  2.5:   3
+ROUNDED 0.125: 0.13
+PLAIN   -2.5:  -2

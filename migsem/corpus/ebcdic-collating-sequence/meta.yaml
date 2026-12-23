@@ -1,0 +1,31 @@
+construct_id: ebcdic-collating-sequence
+group: text
+star: true
+hazard: >-
+  In EBCDIC, lower case sorts before upper case, which sorts before
+  digits: "9" > "Z" and "a" < "Z" are both TRUE. A mainframe program's
+  comparisons, range checks and SORT order are written against that
+  order. This program declares PROGRAM COLLATING SEQUENCE IS EBCDIC so
+  GnuCOBOL reproduces it on an ASCII machine.
+expected_failure_type: >-
+  In ASCII and Unicode, digits < upper case < lower case, so both
+  comparisons are FALSE. A translation (or a GnuCOBOL build without the
+  collating clause) silently reverses key ranges and sort order.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: EBCSORT.cbl
+expected_output_file: expected_output.txt
+expected_output: "9 > Z: TRUE\na < Z: TRUE"
+naive_file: naive.py
+naive_output: "9 > Z: FALSE\na < Z: FALSE"
+build_command: "cobc -x -o bin/ebcsort EBCSORT.cbl"
+run_command: "./bin/ebcsort"
+flag_variants: >-
+  Without the PROGRAM COLLATING SEQUENCE clause, GnuCOBOL prints FALSE
+  for both lines (native ASCII), which is the migration hazard itself:
+  the clause is usually not in the source, because on z/OS EBCDIC is
+  native.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS: EBCDIC is the native order, so TRUE for
+  both is expected with or without the clause. Untested here.
+zos_verified: ""

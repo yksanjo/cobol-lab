@@ -54,8 +54,19 @@ def run_case(case: Path, build: Path) -> dict:
     # compared: a runtime can add its own noise there (Debian's GnuCOBOL on
     # a Pi prints a libxml version warning on every run).
     got = r.stdout.rstrip("\n")
-    return {**out, "status": "pass" if got == want else "fail", "got": got,
-            "stderr": r.stderr.strip()[:400]}
+    res = {**out, "status": "pass" if got == want else "fail", "got": got,
+           "stderr": r.stderr.strip()[:400]}
+    # naive.py: a plausible line-by-line translation. It must print
+    # something else, or the case no longer demonstrates its hazard.
+    if (case / "naive.py").exists():
+        n = subprocess.run([sys.executable, "-I", "naive.py"], cwd=case,
+                           capture_output=True, text=True, timeout=20)
+        err = n.stderr.strip().splitlines()
+        res["naive"] = n.stdout.rstrip("\n") or (err[-1] if err else "")
+        res["naive_crashed"] = n.returncode != 0
+        if res["status"] == "pass" and n.stdout.rstrip("\n") == want:
+            res["status"] = "naive-agrees"
+    return res
 
 
 def main() -> int:

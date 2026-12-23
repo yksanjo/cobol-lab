@@ -1,0 +1,18 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. YY2K.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-OLD       PIC X(6) VALUE "991231".
+       01 WS-NEW       PIC X(6) VALUE "000101".
+       01 WS-YMD       PIC 9(6) VALUE 000101.
+       01 WS-FULL      PIC 9(8).
+       PROCEDURE DIVISION.
+           IF WS-NEW > WS-OLD
+               DISPLAY "000101 AFTER 991231:  TRUE"
+           ELSE
+               DISPLAY "000101 AFTER 991231:  FALSE"
+           END-IF
+           COMPUTE WS-FULL =
+               FUNCTION DATE-TO-YYYYMMDD(WS-YMD, 50, 1960)
+           DISPLAY "WINDOW 1960+50 000101: " WS-FULL
+           STOP RUN.

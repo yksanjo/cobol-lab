@@ -1,0 +1,2 @@
+FIELD = LITERAL: TRUE
+X(6) = X(3):     TRUE
