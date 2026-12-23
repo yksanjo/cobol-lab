@@ -100,6 +100,7 @@ def judge(edges: list[Edge], binary: str, balances: dict[str, int] | None = None
         divergences.append({"kind": "misaligned",
                             "detail": f"{len(eff)} records in, {len(bank)} outcomes out"})
 
+    reported: dict[str, int] = {}  # last balance the bank printed, per account
     for i, (b, r) in enumerate(zip(bank, ref)):
         if b["accepted"] and not r.accepted:
             divergences.append({"kind": "accepted-should-reject", "txn": i,
@@ -115,17 +116,22 @@ def judge(edges: list[Edge], binary: str, balances: dict[str, int] | None = None
                                         "account": acct, "bank": got,
                                         "reference": want[acct],
                                         "reference_reason": "stale balance"})
-        # per-transaction conservation, in the bank's own frame: it re-reads
-        # the opening balances for every transaction, so debit and credit
-        # are measured from those. Unequal means money appeared or vanished
-        # inside one transaction, whatever the batch around it did.
+        # per-transaction conservation, in the bank's own frame: debit and
+        # credit are measured from the balance the bank last REPORTED for
+        # each account (the opening balance if it has not reported one).
+        # That is right for both designs: a bank that re-reads the opening
+        # balance every time, and one that carries running balances.
+        # Unequal means money appeared or vanished inside one transaction.
         if b["accepted"] and len(b["bal"]) == 2 and b["bal"][0][0] != b["bal"][1][0]:
             (fa, fv), (ta, tv) = b["bal"]
             if fa in balances and ta in balances:
-                debit, credit = balances[fa] - fv, tv - balances[ta]
+                debit = reported.get(fa, balances[fa]) - fv
+                credit = tv - reported.get(ta, balances[ta])
                 if debit != credit:
                     divergences.append({"kind": "txn-not-conserving", "txn": i,
                                         "debit": debit, "credit": credit})
+        for acct, v in b["bal"]:
+            reported[acct] = v
 
     # the ledger the bank reports: replay BAL lines, last one wins
     bank_final = dict(balances)

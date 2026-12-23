@@ -53,6 +53,7 @@ BINARY_LAYOUT = {
     "./banktrunc": LAYOUT_TRUNC,
     "./banktruncfix": LAYOUT_TRUNC,
     "./bankallfix": LAYOUT_TRUNC,
+    "./banksafe": LAYOUT_TRUNC,
 }
 
 # Field boundaries for the plain layout, used to draw the record in the UI.
@@ -167,7 +168,8 @@ STRATEGIES = [
         "bug": "account ID truncated to 8 chars",
         "should_succeed": False,
         # only meaningful against a binary whose TXN-REC has TXN-TO-RAW
-        "only_binary": ("./banktrunc", "./banktruncfix", "./bankallfix"),
+        "only_binary": ("./banktrunc", "./banktruncfix", "./bankallfix",
+                        "./banksafe"),
         "txn": {"frm": "ALICE", "to": "ALICE00X", "amount": 100000,
                 "note": "TRUNC", "to_raw": "ALICE00X1"},
         "expect": "ALICE00X1 is cut to ALICE00X and lands on that account",

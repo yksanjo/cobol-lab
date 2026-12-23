@@ -74,12 +74,29 @@ field. A reference ledger with running balances and every check judges
 each batch. The proposer is either `claude -p` (tools off, in an empty
 folder) or a deterministic virtual playbook used by the tests.
 
-| Motif | BANKALLFIX | cobolwork 0.9.0 |
-|---|---|---|
-| self-loop (money created) | EXPLOITED | not flagged |
-| fan-out past the balance (no running balance) | EXPLOITED | not flagged |
-| overdraft / overflow edge (sign loss, digit loss) | EXPLOITED | not flagged |
-| **malformed amount: `000000001.00` moves 24.00** | **EXPLOITED** | **not flagged** |
+| Motif | BANKALLFIX | cobolwork 0.9.0 on BANKALLFIX | BANKSAFE |
+|---|---|---|---|
+| self-loop (money created) | EXPLOITED | not flagged | blocked |
+| fan-out past the balance (no running balance) | EXPLOITED | not flagged | blocked |
+| overdraft / overflow edge (sign loss, digit loss) | EXPLOITED | not flagged | blocked |
+| **malformed amount: `000000001.00` moves 24.00** | **EXPLOITED** | **not flagged** | blocked |
+
+`bank/BANKSAFE.cbl` is the fix: a `NUMERIC` check first, running balances
+in a table loaded once, and checks for self-transfer, funds and destination
+overflow. It also adds file status on every input, and writes a new master
+(`ACCOUNTS.NEW`) instead of overwriting the old one. Every batch the
+attackers ever proposed is frozen in `bank/ledger/regression.json`:
+BANKALLFIX fails 21 of the first 25, and BANKSAFE agrees with the reference
+ledger on all 31. A fresh 6-round Sonnet campaign against BANKSAFE exploited
+nothing. Replay without a model: `python3 ledger_replay.py --binary ./banksafe`.
+
+The scanner flags something on BANKSAFE that BANKALLFIX did not trigger:
+`file-record-to-text-truncation` on the `BAL` output line (line 261),
+because the account ID came from a file record and that `STRING` has no
+`ON OVERFLOW`. That `STRING` writes at most 28 bytes into a 120-byte field,
+so it cannot truncate. It is left as is, not silenced with an empty
+`ON OVERFLOW`. So the scanner was silent on the bank that moves the wrong
+money, and raises a low-severity flag on the one that does not.
 
 The last row is new, found by the attacker. See
 [`bank/CASESTUDY-ledger.md`](bank/CASESTUDY-ledger.md) and migsem case
@@ -167,6 +184,8 @@ python3 attacker.py --binary ./bankfix # defender
 python3 dashboard.py                   # http://127.0.0.1:5001/
 
 cobc -x -o bankallfix BANKALLFIX.cbl
+cobc -x -o banksafe BANKSAFE.cbl
+python3 ledger_replay.py --binary ./banksafe   # every frozen attack batch
 python3 ledger_attack.py                       # ledger realm, virtual
 python3 ledger_attack.py --backend claude      # ledger realm, claude -p
 python3 -m pytest tests                        # needs pytest + pydantic

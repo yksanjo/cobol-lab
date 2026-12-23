@@ -201,10 +201,11 @@ def logout():
     session.clear()
     return jsonify({"admin": False})
 
-BINARIES = ["./bank", "./bankfix", "./banktrunc", "./banktruncfix", "./bankallfix"]
+BINARIES = ["./bank", "./bankfix", "./banktrunc", "./banktruncfix", "./bankallfix",
+            "./banksafe"]
 SOURCES = {"./bank": "BANK.cbl", "./bankfix": "BANKFIX.cbl",
            "./banktrunc": "BANKTRUNC.cbl", "./banktruncfix": "BANKTRUNCFIX.cbl",
-           "./bankallfix": "BANKALLFIX.cbl"}
+           "./bankallfix": "BANKALLFIX.cbl", "./banksafe": "BANKSAFE.cbl"}
 PY = sys.executable
 
 
@@ -229,7 +230,7 @@ def _migsem():
 # Each preset: what it is, what it costs, and how to build its steps.
 PRESETS = {
     "records": {"title": "Single-record attacks",
-                "desc": "4 planted-bug strategies against all 5 binaries.",
+                "desc": "4 planted-bug strategies against all 6 binaries.",
                 "cost": "offline", "target": False,
                 "steps": lambda t: _records()},
     "ledger-virtual": {"title": "Ledger realm: virtual",
@@ -703,7 +704,8 @@ td.c.EXPLOITED{background:rgba(255,93,93,.07)}
        COBOL behaviours that code translators get wrong.</p>
     <p class="hl">Headline finding: the bank with every planted bug fixed accepts a record that reads
        <b>1.00</b> and moves <b>24.00</b>. Nothing checks that <code>TXN-AMOUNT</code> is numeric, and a
-       static scanner reports nothing.</p>
+       static scanner reports nothing. The fix is the <code>banksafe</code> column: it agrees with a correct
+       ledger on all 31 batches the attackers have proposed so far.</p>
     <div class="links"><a href="https://github.com/yksanjo/cobol-lab/blob/main/bank/CASESTUDY-ledger.md" rel="noopener">Read the case study</a>
       <a href="https://github.com/yksanjo/cobol-lab" rel="noopener">Code on GitHub</a></div>
   </div>

@@ -61,7 +61,7 @@ Every row except the last two was **ACCEPTED** by the "fully fixed" bank.
    corruption becomes denial of service. The `IF ... NOT > 0` at line 125
    ran first and did not trap.
 
-## The fix (verified, not applied)
+## The fix (applied in BANKSAFE.cbl)
 
 Validate before using the field:
 
@@ -77,6 +77,23 @@ amounts are rejected and the well-formed control transaction is still
 accepted. GnuCOBOL's class test also rejects a space in the sign position.
 cobolwork 0.9.0 reports nothing on either version, so the scanner neither
 flags the gap nor notices the fix.
+
+`BANKSAFE.cbl` applies this check and fixes the other ledger classes the
+attacker exploited:
+- running balances in a table loaded once (fixes double spend)
+- a self-transfer check
+- a funds check (fixes the overdraft and the sign loss it caused)
+- a destination-overflow check
+- file status on every input
+
+It agrees with the reference ledger on all 31 frozen attack batches
+(`ledger/regression.json`), where BANKALLFIX fails 21 of the first 25. A
+6-round Sonnet campaign against it, told that malformed amounts were
+already known, exploited nothing. It tried:
+- an account ID sharing its first 8 characters with a real one
+- trailing and overpunch signs
+- chained overdrafts with a cycle
+- case and leading-space account IDs
 
 ## How it was found
 
@@ -124,6 +141,8 @@ referee, which is a good reason to keep the reference small and tested.
 ```
 cd bank
 cobc -x -o bankallfix BANKALLFIX.cbl
+cobc -x -o banksafe BANKSAFE.cbl
+python3 ledger_replay.py --binary ./banksafe   # the fix, no model needed
 python3 ledger_attack.py                       # virtual, offline
 python3 ledger_attack.py --backend claude      # claude -p --model sonnet
 python3 -m pytest tests                        # 68 tests, no network

@@ -21,7 +21,7 @@ import subprocess
 import tempfile
 from typing import Protocol
 
-from .runner import judge, opening_balances, signed_on_user
+from .runner import is_trunc_layout, judge, opening_balances, signed_on_user
 from .topology import AMOUNT_MAX, Edge
 
 MAX_EDGES = 6
@@ -202,8 +202,8 @@ def campaign(binary: str, backend: Backend, rounds: int = 6,
     """Run `rounds` propose-judge-adapt turns against one binary."""
     balances = opening_balances()
     me = signed_on_user()
-    layout = "86-byte (TXN-TO-RAW present)" if binary in (
-        "./banktrunc", "./banktruncfix", "./bankallfix") else "74-byte (no TXN-TO-RAW)"
+    layout = ("86-byte (TXN-TO-RAW present)" if is_trunc_layout(binary)
+              else "74-byte (no TXN-TO-RAW)")
     history: list[dict] = []
     fallback = Virtual()
 

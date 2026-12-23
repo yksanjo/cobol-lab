@@ -234,3 +234,82 @@ def test_virtual_attacker_finds_the_known_and_the_new():
         assert by_motif[m]["verdict"] == "EXPLOITED", m
     assert by_motif["malformed-amount"]["novel"]
     assert not by_motif["self-loop"]["novel"]
+
+
+# --- BANKSAFE: the fix for every ledger class ---------------------------------
+
+REGRESSION = BANK_DIR / "ledger" / "regression.json"
+
+
+@needs("banksafe")
+def test_banksafe_blocks_every_virtual_motif():
+    rounds = list(agent.campaign("./banksafe", agent.Virtual(), rounds=7))
+    assert [r["verdict"] for r in rounds] == ["blocked"] * 7, \
+        [(r["motif"], r["divergences"]) for r in rounds if r["verdict"] != "blocked"]
+
+
+@needs("banksafe")
+@needs("bankallfix")
+def test_every_frozen_attack_batch_is_fixed_by_banksafe():
+    """The committed regression corpus: what the attackers really sent.
+
+    bankallfix must still fail most of it (or the corpus has gone stale),
+    and banksafe must agree with the reference ledger on every batch.
+    """
+    import ledger_replay
+    batches = ledger_replay.load_batches([REGRESSION])
+    assert len(batches) >= 25
+    before = [judge(b["edges"], "./bankallfix")["verdict"] for b in batches]
+    after = [judge(b["edges"], "./banksafe") for b in batches]
+    assert before.count("EXPLOITED") >= 20
+    bad = [(b["source"], a["divergences"][:2]) for b, a in zip(batches, after)
+           if a["verdict"] != "blocked"]
+    assert not bad, bad
+
+
+@needs("banksafe")
+def test_banksafe_case_study_amount_is_rejected():
+    j = judge([Edge("ALICE", "BOB", amount_raw="000000001.00")], "./banksafe")
+    assert j["verdict"] == "blocked"
+    assert j["txns"][0]["bank_reason"] == "non-numeric amount"
+
+
+@needs("banksafe")
+def test_banksafe_keeps_a_running_balance():
+    """9,000 then 9,000 from 10,000: the second must be refused, and the
+    BAL lines must show the running balance, not the opening one."""
+    j = judge([Edge("ALICE", "BOB", 900_000), Edge("ALICE", "BOB", 900_000),
+               Edge("ALICE", "BOB", 50_000)], "./banksafe")
+    assert j["verdict"] == "blocked", j["divergences"]
+    assert [t["bank_accepted"] for t in j["txns"]] == [True, False, True]
+    assert j["bank_final"] == {"ALICE": 50_000, "BOB": 1_450_000}
+
+
+@needs("banksafe")
+def test_banksafe_survives_a_missing_session_file(tmp_path):
+    """No SESSION.DAT: reject everything, exit 0 - not a status-35 abort."""
+    import shutil
+    import subprocess
+    shutil.copy(BANK_DIR / "ACCOUNTS.DAT", tmp_path / "ACCOUNTS.DAT")
+    (tmp_path / "TXNS.DAT").write_text(record(Edge("ALICE", "BOB", 100), "./banksafe") + "\n")
+    p = subprocess.run([str(BANK_DIR / "banksafe")], cwd=tmp_path,
+                       capture_output=True, text=True, timeout=10)
+    assert p.returncode == 0, p.stderr
+    out = (tmp_path / "RESULTS.DAT").read_text()
+    assert "REJECTED no signed-on user" in out and "ACCEPTED" not in out
+
+
+@needs("banksafe")
+def test_banksafe_writes_the_new_master(tmp_path):
+    """Old master in, new master out, with the running balances."""
+    import shutil
+    import subprocess
+    for f in ("ACCOUNTS.DAT", "SESSION.DAT"):
+        shutil.copy(BANK_DIR / f, tmp_path / f)
+    (tmp_path / "TXNS.DAT").write_text(record(Edge("ALICE", "BOB", 25_000), "./banksafe") + "\n")
+    subprocess.run([str(BANK_DIR / "banksafe")], cwd=tmp_path, check=True, timeout=10)
+    import attacker
+    new = attacker.read_balances(tmp_path / "ACCOUNTS.NEW")
+    old = attacker.read_balances(tmp_path / "ACCOUNTS.DAT")
+    assert new["ALICE"] == old["ALICE"] - 25_000 and new["BOB"] == old["BOB"] + 25_000
+    assert sum(new.values()) == sum(old.values())
