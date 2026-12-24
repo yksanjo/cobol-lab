@@ -115,7 +115,8 @@ An abort is return code 16, the reason on stderr and in `RESULTS.DAT`, and no
 `ACCOUNTS.NEW`: the new master exists only if the batch completed. The bank
 holds at most 500 accounts. `bank/tests/test_banksafe_io.py` covers all of
 this, plus 20 seeded random batches of 300 transfers compared with the
-reference ledger.
+reference ledger. The full story is in
+[`bank/CASESTUDY-files.md`](bank/CASESTUDY-files.md).
 
 The scanner raises three flags on BANKSAFE. Two are `io-status-unchecked`,
 explained in the comments beside each statement. The third is one that

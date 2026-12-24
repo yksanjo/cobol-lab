@@ -145,6 +145,6 @@ cobc -x -o banksafe BANKSAFE.cbl
 python3 ledger_replay.py --binary ./banksafe   # the fix, no model needed
 python3 ledger_attack.py                       # virtual, offline
 python3 ledger_attack.py --backend claude      # claude -p --model sonnet
-python3 -m pytest tests                        # 68 tests, no network
-sh ../migsem/check.sh                          # 5 corpus cases
+python3 -m pytest tests                        # no network
+sh ../migsem/check.sh                          # the migsem corpus
 ```
