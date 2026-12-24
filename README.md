@@ -91,20 +91,41 @@ folder) or a deterministic virtual playbook used by the tests.
 
 `bank/BANKSAFE.cbl` is the fix: a `NUMERIC` check first, running balances
 in a table loaded once, and checks for self-transfer, funds and destination
-overflow. It also adds file status on every input, and writes a new master
+overflow. It also checks file status on every file, and writes a new master
 (`ACCOUNTS.NEW`) instead of overwriting the old one. Every batch the
 attackers ever proposed is frozen in `bank/ledger/regression.json`:
 BANKALLFIX fails 21 of the first 25, and BANKSAFE agrees with the reference
 ledger on all 31. A fresh 6-round Sonnet campaign against BANKSAFE exploited
 nothing. Replay without a model: `python3 ledger_replay.py --binary ./banksafe`.
 
-The scanner flags something on BANKSAFE that BANKALLFIX did not trigger:
-`file-record-to-text-truncation` on the `BAL` output line (line 261),
+Those batches are all well-formed files, so they missed a second set of bugs
+in BANKSAFE's file handling, found on 2026-12-24 by feeding it broken files:
+
+| Input | Before | Now |
+|---|---|---|
+| a 501st account | silently missing from the new master, return code 0 | batch aborts |
+| no `ACCOUNTS.DAT` | empty new master, return code 0 | batch aborts |
+| balance `0000000A.00` | read as 24.00 | batch aborts |
+| duplicate account ID | the last one got the money | batch aborts |
+| one overlong line holding two records | **two transactions, the hidden one accepted** | one rejection |
+| a control character in a note | crash, results lost | one rejection |
+| the disk fills up on the last write | output cut short, return code 0 | batch aborts |
+
+An abort is return code 16, the reason on stderr and in `RESULTS.DAT`, and no
+`ACCOUNTS.NEW`: the new master exists only if the batch completed. The bank
+holds at most 500 accounts. `bank/tests/test_banksafe_io.py` covers all of
+this, plus 20 seeded random batches of 300 transfers compared with the
+reference ledger.
+
+The scanner raises three flags on BANKSAFE. Two are `io-status-unchecked`,
+explained in the comments beside each statement. The third is one that
+BANKALLFIX did not trigger:
+`file-record-to-text-truncation` on the first `BAL` output line,
 because the account ID came from a file record and that `STRING` has no
 `ON OVERFLOW`. That `STRING` writes at most 28 bytes into a 120-byte field,
 so it cannot truncate. It is left as is, not silenced with an empty
 `ON OVERFLOW`. So the scanner was silent on the bank that moves the wrong
-money, and raises a low-severity flag on the one that does not.
+money, and raises three harmless flags on the one that does not.
 
 The last row is new, found by the attacker. See
 [`bank/CASESTUDY-ledger.md`](bank/CASESTUDY-ledger.md) and migsem case
