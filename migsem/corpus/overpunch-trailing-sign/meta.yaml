@@ -1,0 +1,28 @@
+construct_id: overpunch-trailing-sign
+group: numbers
+star: true
+hazard: >-
+  PIC S9(3) DISPLAY has no separate sign byte: the sign is overpunched
+  into the last digit. -123 is stored as the 3 bytes "12s" (GnuCOBOL's
+  ASCII convention: 0x70 + digit for negative), and +123 as "123". That is
+  what lands in a file, which other systems then have to read.
+expected_failure_type: >-
+  A translator writes the number as text: "-123" is 4 bytes in a 3-byte
+  field, which shifts every later column in the record. A reader that
+  does int("12s") raises, and one that strips non-digits reads +12.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: OVPUNCH.cbl
+expected_output_file: expected_output.txt
+expected_output: "VALUE: -123\nBYTES: 12s\nBYTES: 123"
+naive_file: naive.py
+naive_output: "VALUE: -123\nBYTES: -123\nBYTES: 123"
+build_command: "cobc -x -o bin/ovpunch OVPUNCH.cbl"
+run_command: "./bin/ovpunch"
+flag_variants: >-
+  -fsign=EBCDIC writes the IBM convention: "12L" for -123 and "12C" for
+  +123. So two GnuCOBOL builds of the same source write different bytes.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS stores EBCDIC X'F1F2D3' ("12L") for -123
+  and X'F1F2F3' or X'F1F2C3' for +123 depending on NUMPROC. Untested here.
+zos_verified: ""

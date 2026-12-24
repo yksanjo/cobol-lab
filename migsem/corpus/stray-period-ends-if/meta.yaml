@@ -1,0 +1,27 @@
+construct_id: stray-period-ends-if
+group: control
+star: true
+hazard: >-
+  A period ends every open IF. The period after DISPLAY "LOW BALANCE"
+  closes the IF, so MOVE 25 TO WS-FEE runs for every account, although
+  it is indented as part of the IF. Balance 500 is charged the low
+  balance fee.
+expected_failure_type: >-
+  A reader, human or model, follows the indentation and nests the MOVE
+  inside the IF, so no fee is charged. The translation is "cleaner" than
+  the original and different from what has run in production.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: STRAYDOT.cbl
+expected_output_file: expected_output.txt
+expected_output: "FEE: 025"
+naive_file: naive.py
+naive_output: "FEE: 000"
+build_command: "cobc -x -o bin/straydot STRAYDOT.cbl"
+run_command: "./bin/straydot"
+flag_variants: >-
+  -Wall: no warning. -std=ibm: same output.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS: period semantics are standard, same
+  output expected. Untested here.
+zos_verified: ""

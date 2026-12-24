@@ -1,0 +1,28 @@
+construct_id: rounded-negative-half
+group: numbers
+star: true
+hazard: >-
+  COBOL ROUNDED rounds half away from zero: -2.5 -> -3, 2.5 -> 3, and
+  0.125 into PIC 9V99 -> 0.13, exactly, because the field is decimal.
+  Without ROUNDED the value is truncated toward zero: -2.5 -> -2.
+expected_failure_type: >-
+  Python round() rounds half to even (2.5 -> 2, -2.5 -> -2) and works
+  on binary floats (round(0.125, 2) = 0.12). Java Math.round(-2.5) = -2
+  (half up, toward positive infinity). Every one differs from COBOL on
+  exactly the half-cent values that interest calculations produce.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: ROUNDNEG.cbl
+expected_output_file: expected_output.txt
+expected_output: "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2"
+naive_file: naive.py
+naive_output: "ROUNDED -2.5:  -2\nROUNDED  2.5:   2\nROUNDED 0.125: 0.12\nPLAIN   -2.5:  -2"
+build_command: "cobc -x -o bin/roundneg ROUNDNEG.cbl"
+run_command: "./bin/roundneg"
+flag_variants: >-
+  -std=ibm: same output. Rounding mode can be changed per statement
+  with ROUNDED MODE (COBOL 2014); default is NEAREST-AWAY-FROM-ZERO.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS. ROUNDED is specified by the standard as
+  away from zero, so the same output is expected. Untested here.
+zos_verified: ""

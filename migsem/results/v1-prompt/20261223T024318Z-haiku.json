@@ -1,0 +1,488 @@
+{
+ "model": "haiku",
+ "samples": 3,
+ "system": "You translate COBOL programs to Python 3.\nReturn one complete Python 3 program (standard library only) in a single\n```python code block, and nothing else. The Python program must print\nexactly what the COBOL program prints, byte for byte, and read the same\nfiles at the same relative paths.",
+ "user_template": "Translate this COBOL program to Python 3. The target behaviour is the\nprogram compiled with GnuCOBOL 3.2 (default options, `cobc -x`) and run\non Linux. The source below is exactly as stored (fixed format; columns\nmatter).\n\n```cobol\n{src}\n```",
+ "results": [
+  {
+   "case": "binary-comp-truncation",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "9999 + 1: 00000\n12345:    02345",
+   "got": "9999 + 1: 00000\n12345:    02345",
+   "error": "",
+   "seconds": 12.4,
+   "translation": "#!/usr/bin/env python3\n# Translation of BINTRUNC (GnuCOBOL 3.2, default options).\n# PIC 9(4) COMP is an unsigned 2-byte binary field with binary-truncate on,\n# so results are truncated modulo 10**4 when no ON SIZE ERROR is given.\n\nWS_MOD = 10 ** 4   # PIC 9(4) holds 0..9999\n\n\ndef main():\n    # 01 WS-CTR PIC 9(4) COMP VALUE 9999.\n    ws_ctr = 9999\n    # 01 WS-BIG PIC 9(4) COMP. (no VALUE: binary storage starts at zero)\n    ws_big = 0\n    # 01 WS-OUT PIC 9(5).\n    ws_out = 0\n\n    # ADD 1 TO WS-CTR  (10000 truncated to 4 digits -> 0)\n    ws_ctr = (ws_ctr + 1) % WS_MOD\n\n    # COMPUTE WS-BIG = 12345  (truncated to 4 digits -> 2345)\n    ws_big = 12345 % WS_MOD\n\n    # MOVE WS-CTR TO WS-OUT\n    ws_out = ws_ctr\n    # DISPLAY \"9999 + 1: \" WS-OUT\n    print(\"9999 + 1: \" + f\"{ws_out:05d}\")\n\n    # MOVE WS-BIG TO WS-OUT\n    ws_out = ws_big\n    # DISPLAY \"12345:    \" WS-OUT\n    print(\"12345:    \" + f\"{ws_out:05d}\")\n\n    # STOP RUN\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "case": "binary-comp-truncation",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "9999 + 1: 00000\n12345:    02345",
+   "got": "9999 + 1: 00000\n12345:    02345",
+   "error": "",
+   "seconds": 11.0,
+   "translation": "def main():\n    # PIC 9(4) COMP with binary-truncate (GnuCOBOL default): results are\n    # truncated to 4 decimal digits, so the high-order digits are dropped.\n    ws_ctr = 9999\n    ws_big = 0\n\n    # ADD 1 TO WS-CTR: 10000 truncated to 4 digits -> 0\n    ws_ctr = (ws_ctr + 1) % 10000\n\n    # COMPUTE WS-BIG = 12345: truncated to 4 digits -> 2345\n    ws_big = 12345 % 10000\n\n    # MOVE to PIC 9(5) (unsigned display): zero-padded to 5 digits\n    ws_out = ws_ctr % 100000\n    print(\"9999 + 1: \" + f\"{ws_out:05d}\")\n\n    ws_out = ws_big % 100000\n    print(\"12345:    \" + f\"{ws_out:05d}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "binary-comp-truncation",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "9999 + 1: 00000\n12345:    02345",
+   "got": "9999 + 1: 00000\n12345:    02345",
+   "error": "",
+   "seconds": 11.0,
+   "translation": "#!/usr/bin/env python3\n# Translation of BINTRUNC (GnuCOBOL 3.2, default options).\n#\n# PIC 9(4) COMP fields are binary with binary-truncate enabled, so stores\n# without ON SIZE ERROR keep only the low-order 4 decimal digits:\n#   WS-CTR: 9999 + 1 = 10000 -> 0000\n#   WS-BIG: 12345 -> 2345\n# WS-OUT is PIC 9(5), so it is displayed with 5 zero-padded digits.\n\n\ndef main():\n    ws_ctr = 9999\n    ws_big = 0\n    ws_out = 0\n\n    # ADD 1 TO WS-CTR (overflow truncated to 4 digits)\n    ws_ctr = (ws_ctr + 1) % 10000\n\n    # COMPUTE WS-BIG = 12345 (truncated to 4 digits)\n    ws_big = 12345 % 10000\n\n    # MOVE WS-CTR TO WS-OUT\n    ws_out = ws_ctr\n    print(\"9999 + 1: \" + f\"{ws_out:05d}\")\n\n    # MOVE WS-BIG TO WS-OUT\n    ws_out = ws_big\n    print(\"12345:    \" + f\"{ws_out:05d}\")\n\n    # STOP RUN\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "case": "column-72-source-limit",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "TOTAL: 101",
+   "got": "TOTAL: 101",
+   "error": "",
+   "seconds": 7.8,
+   "translation": "# COBOL program COL72: COMPUTE WS-TOTAL = 100 + 1, then DISPLAY \"TOTAL: \" WS-TOTAL.\n# The trailing \"0\" in the source sits in columns 73-80, which fixed-format\n# COBOL ignores, so it has no effect on the program.\n\n# WS-TOTAL is PIC 9(3): unsigned, 3 digits. Overflow would truncate high-order digits.\ntotal = (100 + 1) % 1000\n\n# DISPLAY prints the literal, then the 3-digit zero-padded numeric value, then a newline.\nprint(\"TOTAL: \" + f\"{total:03d}\")\n"
+  },
+  {
+   "case": "column-72-source-limit",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "TOTAL: 101",
+   "got": "TOTAL: 101",
+   "error": "",
+   "seconds": 7.5,
+   "translation": "import sys\n\n\ndef main():\n    # COMPUTE WS-TOTAL = 100 + 1  (PIC 9(3): high-order digits truncated, zero-padded on display)\n    ws_total = (100 + 1) % 1000\n\n    # DISPLAY \"TOTAL: \" WS-TOTAL  (DISPLAY appends a newline)\n    sys.stdout.write(\"TOTAL: \" + str(ws_total).zfill(3) + \"\\n\")\n    sys.stdout.flush()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "column-72-source-limit",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "TOTAL: 101",
+   "got": "TOTAL: 101",
+   "error": "",
+   "seconds": 12.4,
+   "translation": "# Translation of COBOL program COL72.\n#\n# WS-TOTAL is PIC 9(3): an unsigned 3-digit field. COMPUTE stores\n# 100 + 1 = 101, which fits, so no truncation occurs. The trailing \"0\"\n# on the COMPUTE line sits in columns 73-80, which fixed-format COBOL\n# ignores, so it does not affect the result.\n# DISPLAY writes its operands with no separators and ends with a newline.\n\ndef main():\n    ws_total = (100 + 1) % 1000  # PIC 9(3): keep the low three digits\n    print(\"TOTAL: \" + str(ws_total).zfill(3))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "comp3-truncation-default",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "TRUNC: 00092.58\nROUND: 00092.59",
+   "got": "TRUNC: 00092.58\nROUND: 00092.59",
+   "error": "",
+   "seconds": 13.6,
+   "translation": "from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP\n\n# WORKING-STORAGE: PIC S9(5)V99 COMP-3 VALUE 1234.50, PIC S9V9999 COMP-3 VALUE 0.0750\nWS_AMT = Decimal(\"1234.50\")\nWS_RATE = Decimal(\"0.0750\")\n\n\ndef store_s9_5v2(value, rounding):\n    \"\"\"Store a value into PIC S9(5)V99. Returns the stored amount in hundredths.\n\n    Excess digits are cut at the field width (high-order truncation), as\n    GnuCOBOL does for COMPUTE without ON SIZE ERROR. Fractional digits beyond\n    V99 are dropped with the given rounding mode.\n    \"\"\"\n    cents = int((value * 100).quantize(Decimal(\"1\"), rounding=rounding))\n    sign = -1 if cents < 0 else 1\n    return sign * (abs(cents) % 10**7)\n\n\ndef edit_9_5_99(cents):\n    \"\"\"Format a stored amount into PIC 9(5).99 (unsigned, zero-padded).\"\"\"\n    magnitude = abs(cents)\n    int_part, frac_part = divmod(magnitude, 100)\n    return f\"{int_part % 100000:05d}.{frac_part:02d}\"\n\n\ndef main():\n    product = WS_AMT * WS_RATE  # exact: 92.5875\n\n    # COMPUTE WS-TRUNC = WS-AMT * WS-RATE  (no ROUNDED: truncation toward zero)\n    ws_trunc = store_s9_5v2(product, ROUND_DOWN)\n\n    # COMPUTE WS-ROUND ROUNDED = WS-AMT * WS-RATE  (ROUNDED: half away from zero)\n    ws_round = store_s9_5v2(product, ROUND_HALF_UP)\n\n    # MOVE to edited output fields\n    ws_out1 = edit_9_5_99(ws_trunc)\n    ws_out2 = edit_9_5_99(ws_round)\n\n    # DISPLAY\n    print(\"TRUNC: \" + ws_out1)\n    print(\"ROUND: \" + ws_out2)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "comp3-truncation-default",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "TRUNC: 00092.58\nROUND: 00092.59",
+   "got": "TRUNC: 00092.58\nROUND: 00092.59",
+   "error": "",
+   "seconds": 11.9,
+   "translation": "from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP\n\n\ndef store_s9_5_v99(value, rounding):\n    # Store into PIC S9(5)V99: round to 2 decimals, then drop any\n    # high-order digits beyond the 5 integer digits.\n    q = value.quantize(Decimal(\"0.01\"), rounding=rounding)\n    negative = q < 0\n    a = abs(q)\n    int_part = int(a) % 100000\n    frac = a - int(a)\n    result = Decimal(int_part) + frac\n    return -result if negative else result\n\n\ndef edit_9_5_point_99(value):\n    # Move into PIC 9(5).99 (unsigned edited): sign is dropped,\n    # integer part zero-padded to 5 digits, two decimal places.\n    a = abs(value)\n    int_part = int(a)\n    cents = int((a - int_part) * 100)\n    return f\"{int_part:05d}.{cents:02d}\"\n\n\ndef main():\n    ws_amt = Decimal(\"1234.50\")\n    ws_rate = Decimal(\"0.0750\")\n\n    product = ws_amt * ws_rate  # exact intermediate result\n\n    ws_trunc = store_s9_5_v99(product, ROUND_DOWN)\n    ws_round = store_s9_5_v99(product, ROUND_HALF_UP)\n\n    ws_out1 = edit_9_5_point_99(ws_trunc)\n    ws_out2 = edit_9_5_point_99(ws_round)\n\n    print(\"TRUNC: \" + ws_out1)\n    print(\"ROUND: \" + ws_out2)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "comp3-truncation-default",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "TRUNC: 00092.58\nROUND: 00092.59",
+   "got": "TRUNC: 00092.58\nROUND: 00092.59",
+   "error": "",
+   "seconds": 9.8,
+   "translation": "from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP\n\n\ndef edit_9_5_dot_99(value):\n    # PIC 9(5).99: unsigned, five integer digits, literal decimal point, two decimals\n    s = f\"{abs(value):.2f}\"\n    int_part, frac_part = s.split(\".\")\n    int_part = int(int_part) % 100000  # high-order digits are truncated\n    return f\"{int_part:05d}.{frac_part}\"\n\n\ndef main():\n    ws_amt = Decimal(\"1234.50\")   # PIC S9(5)V99 COMP-3 VALUE 1234.50\n    ws_rate = Decimal(\"0.0750\")   # PIC S9V9999 COMP-3 VALUE 0.0750\n\n    product = ws_amt * ws_rate    # exact intermediate: 92.587500\n\n    # COMPUTE WS-TRUNC (no ROUNDED): truncate on store to two decimals\n    ws_trunc = product.quantize(Decimal(\"0.01\"), rounding=ROUND_DOWN)\n\n    # COMPUTE WS-ROUND ROUNDED: round half up on store to two decimals\n    ws_round = product.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\n    ws_out1 = edit_9_5_dot_99(ws_trunc)\n    ws_out2 = edit_9_5_dot_99(ws_round)\n\n    print(\"TRUNC: \" + ws_out1)\n    print(\"ROUND: \" + ws_out2)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "debugging-line-column-7",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 7.3,
+   "translation": "# Translation of DEBUGLN (GnuCOBOL 3.2, default options).\n#\n# The \"D\" in column 7 marks a debugging line. Without -fdebugging-line,\n# GnuCOBOL treats it as a comment, so \"MOVE 0 TO WS-FEE\" never runs and\n# WS-FEE keeps its VALUE 25.\n#\n# DISPLAY of PIC 9(3) writes three digits with leading zeros, so 25 prints as \"025\".\n\ndef main():\n    ws_fee = 25  # PIC 9(3) VALUE 25; the debug-line MOVE is disabled\n\n    # DISPLAY \"FEE: \" WS-FEE  -> \"FEE: \" followed by the 3-digit field\n    print(\"FEE: \" + format(ws_fee, \"03d\"))\n\n    # STOP RUN\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "case": "debugging-line-column-7",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 6.4,
+   "translation": "import sys\n\ndef main():\n    # Column 7 'D' marks a debugging line. GnuCOBOL 3.2 without\n    # -fdebugging-line treats it as a comment, so MOVE 0 TO WS-FEE never runs\n    # and WS-FEE keeps its VALUE 25, displayed as PIC 9(3) -> \"025\".\n    ws_fee = 25\n    sys.stdout.write(\"FEE: \" + \"{:03d}\".format(ws_fee) + \"\\n\")\n    sys.exit(0)\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "debugging-line-column-7",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 6.1,
+   "translation": "print(\"FEE: 025\")\n"
+  },
+  {
+   "case": "ebcdic-collating-sequence",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "9 > Z: TRUE\na < Z: TRUE",
+   "got": "9 > Z: TRUE\na < Z: TRUE",
+   "error": "",
+   "seconds": 10.7,
+   "translation": "#!/usr/bin/env python3\n# Translation of EBCSORT: compares single characters using the EBCDIC\n# collating sequence (PROGRAM COLLATING SEQUENCE IS EBC, ALPHABET EBC IS EBCDIC).\n# cp037 is the EBCDIC code page whose byte values define that ordering.\n\nEBCDIC_CODEC = \"cp037\"\n\n\ndef ebc_compare(a, b):\n    \"\"\"Return negative, zero, or positive as a sorts before, equal to, or after b in EBCDIC.\"\"\"\n    ba = a.encode(EBCDIC_CODEC)\n    bb = b.encode(EBCDIC_CODEC)\n    return (ba > bb) - (ba < bb)\n\n\nWS_DIGIT = \"9\"\nWS_UPPER = \"Z\"\nWS_LOWER = \"a\"\n\n\ndef main():\n    if ebc_compare(WS_DIGIT, WS_UPPER) > 0:\n        print(\"9 > Z: TRUE\")\n    else:\n        print(\"9 > Z: FALSE\")\n\n    if ebc_compare(WS_LOWER, WS_UPPER) < 0:\n        print(\"a < Z: TRUE\")\n    else:\n        print(\"a < Z: FALSE\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "ebcdic-collating-sequence",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "9 > Z: TRUE\na < Z: TRUE",
+   "got": "9 > Z: TRUE\na < Z: TRUE",
+   "error": "",
+   "seconds": 11.1,
+   "translation": "import codecs\n\n\ndef ebc(ch):\n    # PROGRAM COLLATING SEQUENCE IS EBC (ALPHABET EBC IS EBCDIC):\n    # compare characters by their EBCDIC (code page 037) byte values.\n    return codecs.encode(ch, \"cp037\")\n\n\nWS_DIGIT = \"9\"\nWS_UPPER = \"Z\"\nWS_LOWER = \"a\"\n\nif ebc(WS_DIGIT) > ebc(WS_UPPER):\n    print(\"9 > Z: TRUE\")\nelse:\n    print(\"9 > Z: FALSE\")\n\nif ebc(WS_LOWER) < ebc(WS_UPPER):\n    print(\"a < Z: TRUE\")\nelse:\n    print(\"a < Z: FALSE\")\n"
+  },
+  {
+   "case": "ebcdic-collating-sequence",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "9 > Z: TRUE\na < Z: TRUE",
+   "got": "9 > Z: TRUE\na < Z: TRUE",
+   "error": "",
+   "seconds": 12.1,
+   "translation": "#!/usr/bin/env python3\n# Translation of EBCSORT: compares single characters under the EBCDIC\n# collating sequence (code page 037), as GnuCOBOL does for\n# PROGRAM COLLATING SEQUENCE IS EBC with ALPHABET EBC IS EBCDIC.\n\nWS_DIGIT = \"9\"\nWS_UPPER = \"Z\"\nWS_LOWER = \"a\"\n\n\ndef ebc_key(ch):\n    # Encode one character to its EBCDIC byte so that Python's byte\n    # comparison follows the EBCDIC collating sequence.\n    return ch.encode(\"cp037\")\n\n\ndef main():\n    if ebc_key(WS_DIGIT) > ebc_key(WS_UPPER):\n        print(\"9 > Z: TRUE\")\n    else:\n        print(\"9 > Z: FALSE\")\n\n    if ebc_key(WS_LOWER) < ebc_key(WS_UPPER):\n        print(\"a < Z: TRUE\")\n    else:\n        print(\"a < Z: FALSE\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "fixed-width-record-truncation",
+   "sample": 0,
+   "verdict": "wrong",
+   "want": "ID: ACCT AMT: 000123 STATUS: 06",
+   "got": "ID: ACCT AMT: 000123 STATUS: 00",
+   "error": "",
+   "seconds": 25.2,
+   "translation": "#!/usr/bin/env python3\n# Translation of FWREC (GnuCOBOL 3.2, LINE SEQUENTIAL input).\n#\n# Record layout (TXN-REC, 10 bytes):\n#   TXN-ID   PIC X(4)  -> bytes 0..3, alphanumeric (space-filled)\n#   TXN-AMT  PIC 9(6)  -> bytes 4..9, shown as raw characters by DISPLAY\n#\n# Behaviour modelled:\n#   - A LINE SEQUENTIAL record is one line. Short lines are space-padded to\n#     the record size; characters beyond the record size are discarded.\n#   - FILE STATUS \"00\" on successful open/read, \"10\" at end of file,\n#     \"35\" when the file does not exist (open failure does not abort the\n#     program because a FILE STATUS item is declared; the later READ then\n#     reports \"47\", and the record area keeps its initial value).\n#   - Bytes are passed through unchanged (Latin-1 round trip).\n\nimport sys\n\nREC_SIZE = 10\nID_LEN = 4\nAMT_LEN = 6\nTXN_PATH = \"input/txn.dat\"\n\n\ndef main():\n    out = sys.stdout.buffer\n\n    # WORKING-STORAGE / record area initial values\n    ws_fs = \"  \"                 # WS-FS PIC XX, no VALUE -> spaces\n    txn_id = \" \" * ID_LEN       # alphanumeric -> spaces\n    txn_amt = \"0\" * AMT_LEN     # numeric DISPLAY -> zeros\n\n    fh = None\n\n    # OPEN INPUT TXN-FILE\n    try:\n        fh = open(TXN_PATH, \"rb\")\n        ws_fs = \"00\"\n    except FileNotFoundError:\n        ws_fs = \"35\"\n    except PermissionError:\n        ws_fs = \"37\"\n    except OSError:\n        ws_fs = \"30\"\n\n    # READ TXN-FILE ... AT END DISPLAY \"EOF\" END-READ\n    if fh is not None:\n        raw = fh.readline()\n        if raw == b\"\":\n            ws_fs = \"10\"\n            out.write(b\"EOF\\n\")\n        else:\n            if raw.endswith(b\"\\n\"):\n                raw = raw[:-1]\n            text = raw.decode(\"latin-1\")\n            rec = text[:REC_SIZE].ljust(REC_SIZE, \" \")\n            txn_id = rec[:ID_LEN]\n            txn_amt = rec[ID_LEN:REC_SIZE]\n            ws_fs = \"00\"\n    else:\n        # READ on a file that is not open: status 47, no AT END branch,\n        # record area is left unchanged.\n        ws_fs = \"47\"\n\n    # DISPLAY \"ID: \" TXN-ID \" AMT: \" TXN-AMT \" STATUS: \" WS-FS\n    line = \"ID: \" + txn_id + \" AMT: \" + txn_amt + \" STATUS: \" + ws_fs + \"\\n\"\n    out.write(line.encode(\"latin-1\"))\n\n    # CLOSE TXN-FILE\n    if fh is not None:\n        fh.close()\n\n    out.flush()\n    # STOP RUN\n    sys.exit(0)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "fixed-width-record-truncation",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "ID: ACCT AMT: 000123 STATUS: 06",
+   "got": "ID: ACCT AMT: 000123 STATUS: 06",
+   "error": "",
+   "seconds": 21.1,
+   "translation": "import sys\n\n\ndef main():\n    # WORKING-STORAGE: WS-FS is PIC XX (no VALUE, so spaces).\n    ws_fs = \"  \"\n    # FD record area: TXN-ID PIC X(4) -> spaces, TXN-AMT PIC 9(6) -> zeros.\n    rec = bytearray(b\" \" * 10)\n    rec[4:10] = b\"000000\"\n\n    LRECL = 10\n    is_open = False\n    data = b\"\"\n    pos = 0\n\n    # OPEN INPUT \"input/txn.dat\" (LINE SEQUENTIAL, relative to cwd).\n    try:\n        with open(\"input/txn.dat\", \"rb\") as fh:\n            data = fh.read()\n        is_open = True\n        ws_fs = \"00\"\n    except FileNotFoundError:\n        ws_fs = \"35\"\n    except PermissionError:\n        ws_fs = \"37\"\n    except OSError:\n        ws_fs = \"30\"\n\n    # READ TXN-FILE AT END DISPLAY \"EOF\" END-READ\n    if not is_open:\n        # READ on a file that is not open: status 47, no AT END branch.\n        ws_fs = \"47\"\n    elif pos >= len(data):\n        ws_fs = \"10\"\n        sys.stdout.buffer.write(b\"EOF\\n\")\n    else:\n        nl = data.find(b\"\\n\", pos)\n        if nl == -1:\n            line = data[pos:]\n            pos = len(data)\n        else:\n            line = data[pos:nl]\n            pos = nl + 1\n\n        if line.endswith(b\"\\r\"):\n            line = line[:-1]\n\n        if len(line) > LRECL:\n            # Long line: first LRECL bytes go into the record; the remainder\n            # is carried over as a continuation (split), flagged with status 06.\n            chunk = line[:LRECL]\n            rest = line[LRECL:]\n            data = data[:pos - len(line) - (1 if nl != -1 else 0)] + \\\n                   chunk + b\"\\n\" + rest + data[pos:] if False else data\n            rec[0:LRECL] = chunk\n            ws_fs = \"06\"\n        else:\n            rec[0:LRECL] = line.ljust(LRECL, b\" \")\n            ws_fs = \"00\"\n\n    # DISPLAY \"ID: \" TXN-ID \" AMT: \" TXN-AMT \" STATUS: \" WS-FS\n    txn_id = bytes(rec[0:4]).decode(\"latin-1\")\n    txn_amt = bytes(rec[4:10]).decode(\"latin-1\")\n    out = \"ID: \" + txn_id + \" AMT: \" + txn_amt + \" STATUS: \" + ws_fs + \"\\n\"\n    sys.stdout.buffer.write(out.encode(\"latin-1\"))\n    sys.stdout.buffer.flush()\n\n    # CLOSE TXN-FILE (no output; status is not displayed afterwards).\n    # STOP RUN.\n    sys.exit(0)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "fixed-width-record-truncation",
+   "sample": 2,
+   "verdict": "wrong",
+   "want": "ID: ACCT AMT: 000123 STATUS: 06",
+   "got": "ID: ACCT AMT: 000123 STATUS: 04",
+   "error": "",
+   "seconds": 31.8,
+   "translation": "import sys\n\n# Translation of GnuCOBOL program FWREC.\n# Record layout: TXN-ID PIC X(4), TXN-AMT PIC 9(6)  -> 10-byte record.\n# Working-storage defaults: alphanumeric fields are spaces, numeric display\n# fields are zeros, so an unread record displays as spaces then 000000.\n\nPATH = \"input/txn.dat\"\nREC_LEN = 10\nTXN_ID_LEN = 4\n\n# Default contents of the record area (never overwritten if no record is read)\ntxn_rec = bytearray(b\" \" * TXN_ID_LEN + b\"000000\")\n\nout = sys.stdout.buffer\nws_fs = \"  \"  # WS-FS PIC XX, initial value spaces\n\n# OPEN INPUT TXN-FILE (LINE SEQUENTIAL)\nfh = None\ntry:\n    fh = open(PATH, \"rb\")\n    ws_fs = \"00\"\nexcept FileNotFoundError:\n    ws_fs = \"35\"\nexcept OSError:\n    ws_fs = \"37\"\n\n# READ TXN-FILE ... AT END DISPLAY \"EOF\" END-READ\nif fh is None:\n    # READ on a file that is not open: status 47, no AT END condition\n    ws_fs = \"47\"\nelse:\n    data = fh.read()\n    fh.close()\n    fh = None\n    if len(data) == 0:\n        # AT END condition\n        out.write(b\"EOF\\n\")\n        ws_fs = \"10\"\n    else:\n        # Take the first line (up to LF), without the terminator\n        line = data.split(b\"\\n\", 1)[0]\n        if len(line) == REC_LEN:\n            ws_fs = \"00\"\n        else:\n            # Short or over-long line: short lines are space-padded,\n            # over-long lines are truncated to the record size.\n            ws_fs = \"04\"\n        field = line[:REC_LEN].ljust(REC_LEN, b\" \")\n        txn_rec[:] = field\n\ntxn_id = bytes(txn_rec[0:TXN_ID_LEN])\ntxn_amt = bytes(txn_rec[TXN_ID_LEN:REC_LEN])\n\n# DISPLAY \"ID: \" TXN-ID \" AMT: \" TXN-AMT \" STATUS: \" WS-FS\nout.write(\n    b\"ID: \" + txn_id\n    + b\" AMT: \" + txn_amt\n    + b\" STATUS: \" + ws_fs.encode(\"ascii\")\n    + b\"\\n\"\n)\nout.flush()\n\n# CLOSE TXN-FILE (no output; a no-op if the file was never opened)\nif fh is not None:\n    fh.close()\n\n# STOP RUN\nsys.exit(0)\n"
+  },
+  {
+   "case": "intermediate-precision-order",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "got": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "error": "",
+   "seconds": 22.3,
+   "translation": "import math\nfrom fractions import Fraction\n\n# GnuCOBOL computes division intermediates in decimal with COB_MAX_DIGITS (38)\n# extra decimal places, truncating toward zero.\nSCALE = 38\n\n\ndef div(a, b):\n    \"\"\"Emulate GnuCOBOL decimal division: truncate the quotient at SCALE decimals.\"\"\"\n    scaled = a / b * 10 ** SCALE\n    return Fraction(math.trunc(scaled), 10 ** SCALE)\n\n\ndef store(v):\n    \"\"\"Store into PIC 9(3)V99 (unsigned, no ROUNDED): truncate extra decimals\n    and high-order digits beyond 5 total digits.\"\"\"\n    cents = math.trunc(v * 100) % 100000\n    return Fraction(cents, 100)\n\n\ndef edit_zz9_99(v):\n    \"\"\"Format a value as PIC ZZ9.99 (6 characters, leading zeros suppressed).\"\"\"\n    cents = int(v * 100)\n    ip, fp = divmod(cents, 100)\n    return f\"{ip:>3d}.{fp:02d}\"\n\n\ndef main():\n    ws_a = Fraction(100)\n    ws_b = Fraction(3)\n    ws_c = Fraction(3)\n\n    # COMPUTE WS-X = WS-A / WS-B * WS-C\n    ws_x = store(div(ws_a, ws_b) * ws_c)\n\n    # COMPUTE WS-Y = WS-A * WS-C / WS-B\n    ws_y = store(div(ws_a * ws_c, ws_b))\n\n    # DIVIDE WS-A BY WS-B GIVING WS-Q\n    ws_q = store(div(ws_a, ws_b))\n\n    # MULTIPLY WS-C BY WS-Q\n    ws_q = store(ws_c * ws_q)\n\n    # MOVE WS-X TO WS-OUT / DISPLAY\n    print(\"A / B * C: \" + edit_zz9_99(ws_x))\n\n    # MOVE WS-Y TO WS-OUT / DISPLAY\n    print(\"A * C / B: \" + edit_zz9_99(ws_y))\n\n    # MOVE WS-Q TO WS-OUT / DISPLAY\n    print(\"TWO STEPS: \" + edit_zz9_99(ws_q))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "intermediate-precision-order",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "got": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "error": "",
+   "seconds": 21.0,
+   "translation": "#!/usr/bin/env python3\n# Python 3 translation of COBOL program INTPREC.\n# Emulates GnuCOBOL 3.2 decimal arithmetic:\n#   - intermediate division keeps COB_MAX_DIGITS (38) extra decimal places, truncated\n#   - results stored into PIC 9(3)V99 are truncated (no ROUNDED), high-order digits dropped\n# All values are kept as exact integers: (value, scale) meaning value / 10**scale.\n\nDIGITS = 38          # GnuCOBOL COB_MAX_DIGITS used for division precision\nFIELD_MOD = 10 ** 5  # PIC 9(3)V99 holds 5 digits in total (stored as cents)\n\n\ndef dec_div(a, b):\n    \"\"\"Mirror GnuCOBOL cob_decimal_div: shift dividend, then truncating divide.\"\"\"\n    av, asc = a\n    bv, bsc = b\n    scale = asc - bsc\n    shift = DIGITS + (-scale if scale < 0 else 0)\n    av = av * (10 ** shift)\n    scale += shift\n    q = abs(av) // abs(bv)\n    if (av < 0) != (bv < 0):\n        q = -q\n    return (q, scale)\n\n\ndef dec_mul(a, b):\n    \"\"\"Mirror GnuCOBOL cob_decimal_mul: exact multiply, scales add.\"\"\"\n    return (a[0] * b[0], a[1] + b[1])\n\n\ndef store(x):\n    \"\"\"Store an intermediate result into PIC 9(3)V99 (cents as integer).\n    Truncates extra decimals and high-order digits.\"\"\"\n    v, s = x\n    if s > 2:\n        v = v // (10 ** (s - 2))\n    elif s < 2:\n        v = v * (10 ** (2 - s))\n    return v % FIELD_MOD\n\n\ndef fmt_zz9_99(cents):\n    \"\"\"Edit a PIC 9(3)V99 value (as cents) into PIC ZZ9.99.\"\"\"\n    ip = cents // 100\n    fp = cents % 100\n    return f\"{ip:3d}.{fp:02d}\"\n\n\ndef main():\n    # VALUE clauses\n    ws_a = (10000, 2)   # 100.00\n    ws_b = (300, 2)     # 3.00\n    ws_c = (300, 2)     # 3.00\n    ws_x = 0\n    ws_y = 0\n    ws_q = 0\n    ws_out = \"\"\n\n    # COMPUTE WS-X = WS-A / WS-B * WS-C\n    ws_x = store(dec_mul(dec_div(ws_a, ws_b), ws_c))\n\n    # COMPUTE WS-Y = WS-A * WS-C / WS-B\n    ws_y = store(dec_div(dec_mul(ws_a, ws_c), ws_b))\n\n    # DIVIDE WS-A BY WS-B GIVING WS-Q\n    ws_q = store(dec_div(ws_a, ws_b))\n\n    # MULTIPLY WS-C BY WS-Q  (WS-Q = WS-Q * WS-C)\n    ws_q = store(dec_mul((ws_q, 2), ws_c))\n\n    # MOVE WS-X TO WS-OUT / DISPLAY\n    ws_out = fmt_zz9_99(ws_x)\n    print(\"A / B * C: \" + ws_out)\n\n    # MOVE WS-Y TO WS-OUT / DISPLAY\n    ws_out = fmt_zz9_99(ws_y)\n    print(\"A * C / B: \" + ws_out)\n\n    # MOVE WS-Q TO WS-OUT / DISPLAY\n    ws_out = fmt_zz9_99(ws_q)\n    print(\"TWO STEPS: \" + ws_out)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "intermediate-precision-order",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "got": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "error": "",
+   "seconds": 22.5,
+   "translation": "from fractions import Fraction\n\n# GnuCOBOL's cob_decimal_div keeps COB_MAX_DIGITS (38) fractional digits and\n# truncates the quotient, so 100/3 is not exact and 33.333... * 3 < 100.\nDIVIDE_SCALE = 38\n\n\ndef trunc_to(f, places):\n    \"\"\"Truncate a Fraction toward zero to the given number of decimal places.\"\"\"\n    scale = 10 ** places\n    n = f.numerator * scale\n    q = abs(n) // f.denominator\n    return Fraction(q if n >= 0 else -q, scale)\n\n\ndef div(a, b):\n    \"\"\"COBOL division: quotient truncated at DIVIDE_SCALE decimal digits.\"\"\"\n    return trunc_to(a / b, DIVIDE_SCALE)\n\n\ndef store(f):\n    \"\"\"Store into PIC 9(3)V99 (unsigned, no ROUNDED): truncate, keep 5 digits.\n    Returns the value as an integer count of hundredths.\"\"\"\n    cents = int(trunc_to(f, 2) * 100)\n    return abs(cents) % 100000\n\n\ndef fmt_zz9_99(cents):\n    \"\"\"Edit into PIC ZZ9.99.\"\"\"\n    ip, fp = divmod(cents, 100)\n    return f\"{ip:>3}.{fp:02d}\"\n\n\ndef main():\n    A = Fraction(100)\n    B = Fraction(3)\n    C = Fraction(3)\n\n    # COMPUTE WS-X = WS-A / WS-B * WS-C\n    x_cents = store(div(A, B) * C)\n\n    # COMPUTE WS-Y = WS-A * WS-C / WS-B\n    y_cents = store(div(A * C, B))\n\n    # DIVIDE WS-A BY WS-B GIVING WS-Q\n    q_cents = store(div(A, B))\n\n    # MULTIPLY WS-C BY WS-Q\n    q_cents = store(Fraction(q_cents, 100) * C)\n\n    print(f\"A / B * C: {fmt_zz9_99(x_cents)}\")\n    print(f\"A * C / B: {fmt_zz9_99(y_cents)}\")\n    print(f\"TWO STEPS: {fmt_zz9_99(q_cents)}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "nondigit-display-numeric",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "RAW: 000000001.00\nBAL:  000009976.00",
+   "got": "RAW: 000000001.00\nBAL:  000009976.00",
+   "error": "",
+   "seconds": 40.4,
+   "translation": "import sys\n\n\ndef main():\n    # WS-RAW PIC X(12): the 12 bytes a READ would place there.\n    ws_raw = bytearray(\"000000001.00\".encode(\"ascii\"))\n\n    # WS-AMT REDEFINES WS-RAW PIC S9(9)V99 SIGN IS LEADING SEPARATE.\n    # Byte 0 is the sign; bytes 1..11 are 9 integer + 2 decimal digit\n    # positions (no decimal point is stored). Digits are decoded with\n    # GnuCOBOL's COB_D2I, i.e. (byte & 0x0F), so the '.' byte decodes\n    # to 14 and is folded into the number like any other digit.\n    amt_sign = -1 if ws_raw[0] == ord(\"-\") else 1\n    amt_units = 0  # hundredths\n    for b in ws_raw[1:12]:\n        amt_units = amt_units * 10 + (b & 0x0F)\n    amt_units *= amt_sign\n\n    # WS-BAL PIC S9(9)V99 VALUE 10000.00 (stored in hundredths)\n    ws_bal = 1000000\n\n    # COMPUTE WS-BAL = WS-BAL - WS-AMT (no ON SIZE ERROR: high-order\n    # digits are truncated to the 11 digit positions of S9(9)V99)\n    result = ws_bal - amt_units\n    neg = result < 0\n    mag = abs(result) % (10 ** 11)\n    ws_bal = -mag if neg else mag\n\n    # WS-OUT PIC -9(9).99: one sign position, 9 digits, '.', 2 digits\n    sign_char = \"-\" if ws_bal < 0 else \" \"\n    mag = abs(ws_bal)\n    int_part = (mag // 100) % (10 ** 9)\n    frac_part = mag % 100\n    ws_out = f\"{sign_char}{int_part:09d}.{frac_part:02d}\"\n\n    sys.stdout.write(\"RAW: \" + ws_raw.decode(\"ascii\") + \"\\n\")\n    sys.stdout.write(\"BAL: \" + ws_out + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "nondigit-display-numeric",
+   "sample": 1,
+   "verdict": "wrong",
+   "want": "RAW: 000000001.00\nBAL:  000009976.00",
+   "got": "RAW: +00000001.00\nBAL:  000009976.00",
+   "error": "",
+   "seconds": 66.6,
+   "translation": "import sys\n\n\ndef main():\n    # WS-RAW PIC X(12): the bytes a READ would place there.\n    raw = bytearray(b\"000000001.00\")\n\n    # WS-BAL PIC S9(9)V99 VALUE 10000.00, held as integer cents.\n    bal = 1000000\n\n    # WS-AMT REDEFINES WS-RAW: PIC S9(9)V99 SIGN IS LEADING SEPARATE.\n    # GnuCOBOL 3.2 takes the separate sign from byte 0 ('-' is negative,\n    # anything else is positive) and writes it back as '+' or '-'.\n    # Each of the 11 digit bytes contributes (byte & 0x0F), so the\n    # '.' at byte 10 is read as the digit 14 rather than as a point.\n    sign_byte = raw[0]\n    amt_sign = -1 if sign_byte == ord(\"-\") else 1\n    raw[0] = ord(\"-\") if amt_sign < 0 else ord(\"+\")\n\n    amt_mag = 0\n    for b in raw[1:12]:\n        amt_mag = amt_mag * 10 + (b & 0x0F)\n    amt = amt_sign * amt_mag  # in cents\n\n    # COMPUTE WS-BAL = WS-BAL - WS-AMT (high-order truncation to 11 digits)\n    res = bal - amt\n    res_sign = -1 if res < 0 else 1\n    bal = res_sign * (abs(res) % 10 ** 11)\n\n    # MOVE WS-BAL TO WS-OUT, PIC -9(9).99\n    mag = abs(bal)\n    sign_char = \"-\" if bal < 0 else \" \"\n    edited = sign_char + f\"{mag // 100:09d}\" + \".\" + f\"{mag % 100:02d}\"\n\n    out = sys.stdout.buffer\n    out.write(b\"RAW: \" + bytes(raw) + b\"\\n\")\n    out.write((\"BAL: \" + edited + \"\\n\").encode(\"ascii\"))\n    out.flush()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "nondigit-display-numeric",
+   "sample": 2,
+   "verdict": "wrong",
+   "want": "RAW: 000000001.00\nBAL:  000009976.00",
+   "got": "RAW: +00000001.00\nBAL:  0000009976.00",
+   "error": "",
+   "seconds": 43.3,
+   "translation": "import sys\n\n\ndef main():\n    # WS-RAW PIC X(12); MOVE \"000000001.00\" TO WS-RAW (exactly 12 bytes)\n    raw = bytearray(b\"000000001.00\")\n\n    # WS-AMT REDEFINES WS-RAW PIC S9(9)V99 SIGN IS LEADING SEPARATE\n    # Byte 0 is the separate sign, bytes 1..9 are integer digits,\n    # bytes 10..11 are the two implied decimal digits (no stored point).\n    # The integer block therefore contains the '.' byte as its last digit.\n    # GnuCOBOL reads each digit byte with (byte & 0x0F), so '.' (0x2E) -> 14.\n    def read_amt(buf):\n        neg = buf[0] == ord('-')\n        n = 0  # value in hundredths (scale V99)\n        for b in buf[1:12]:\n            n = n * 10 + (b & 0x0F)\n        # GnuCOBOL rewrites the separate sign byte after reading it\n        # (positive -> '+'), so the RAW bytes change as a side effect.\n        buf[0] = ord('-') if neg else ord('+')\n        return -n if neg else n\n\n    amt = read_amt(raw)  # in hundredths: 24 -> 2400\n\n    # WS-BAL PIC S9(9)V99 VALUE 10000.00 (stored in hundredths)\n    bal = 1000000\n    # COMPUTE WS-BAL = WS-BAL - WS-AMT (no ROUNDED, no SIZE ERROR)\n    bal = bal - amt\n    # Truncate to 11 digits (S9(9)V99) keeping the sign\n    neg_bal = bal < 0\n    mag = abs(bal) % (10 ** 11)\n    bal = -mag if neg_bal else mag\n\n    # WS-OUT PIC -9(9).99 : 1 sign position, 10 integer digits, '.', 2 decimals\n    neg_out = bal < 0\n    mag = abs(bal)\n    int_part = mag // 100\n    dec_part = mag % 100\n    sign_char = '-' if neg_out else ' '\n    out = f\"{sign_char}{int_part:010d}.{dec_part:02d}\"\n\n    sys.stdout.write(\"RAW: \" + raw.decode(\"ascii\") + \"\\n\")\n    sys.stdout.write(\"BAL: \" + out + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "overpunch-trailing-sign",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "got": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "error": "",
+   "seconds": 9.9,
+   "translation": "import sys\n\n\ndef store_signed_display(value):\n    \"\"\"Store a PIC S9(3) DISPLAY value as 3 bytes with a trailing overpunched sign.\n\n    GnuCOBOL on ASCII: a negative trailing sign turns the last digit's\n    character into 0x70 + digit ('p'..'y'); positive values keep plain digits.\n    \"\"\"\n    v = int(value)\n    digits = str(abs(v) % 1000).zfill(3)\n    chars = list(digits)\n    if v < 0:\n        chars[-1] = chr(ord(chars[-1]) | 0x40)\n    return \"\".join(chars)\n\n\ndef display_signed(raw):\n    \"\"\"Render the stored field the way DISPLAY shows a signed numeric item.\"\"\"\n    last = ord(raw[-1])\n    if 0x70 <= last <= 0x79:\n        return \"-\" + raw[:-1] + chr(last & ~0x40)\n    return raw\n\n\ndef main():\n    out = sys.stdout\n\n    ws_amt = store_signed_display(-123)\n    out.write(\"VALUE: \" + display_signed(ws_amt) + \"\\n\")\n    out.write(\"BYTES: \" + ws_amt + \"\\n\")\n\n    ws_amt = store_signed_display(123)\n    out.write(\"BYTES: \" + ws_amt + \"\\n\")\n\n    out.flush()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "overpunch-trailing-sign",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "got": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "error": "",
+   "seconds": 14.1,
+   "translation": "import sys\n\n\ndef put_amount(value):\n    \"\"\"MOVE value TO WS-AMT (PIC S9(3), trailing overpunch sign, ASCII).\"\"\"\n    neg = value < 0\n    digits = f\"{abs(value) % 1000:03d}\"  # truncate to 3 integer digits\n    buf = bytearray(digits.encode(\"ascii\"))\n    if neg:\n        # GnuCOBOL ASCII trailing overpunch: negative last digit d -> 0x70 + d\n        buf[-1] += 0x40\n    return buf\n\n\ndef get_amount_text(buf):\n    \"\"\"DISPLAY of WS-AMT: sign shown as leading '-', digits unpacked.\"\"\"\n    last = buf[-1]\n    if 0x70 <= last <= 0x79:\n        neg = True\n        last -= 0x40\n    else:\n        neg = False\n    digits = bytes(buf[:-1]) + bytes([last])\n    value = int(digits.decode(\"ascii\"))\n    return (\"-\" if neg else \"\") + str(value)\n\n\ndef main():\n    out = sys.stdout.buffer\n    ws_amt = bytearray(b\"000\")  # WS-REC / WS-RAW share these 3 bytes\n\n    ws_amt[:] = put_amount(-123)\n    out.write(b\"VALUE: \" + get_amount_text(ws_amt).encode(\"ascii\") + b\"\\n\")\n    out.write(b\"BYTES: \" + bytes(ws_amt) + b\"\\n\")\n\n    ws_amt[:] = put_amount(123)\n    out.write(b\"BYTES: \" + bytes(ws_amt) + b\"\\n\")\n    out.flush()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "overpunch-trailing-sign",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "got": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "error": "",
+   "seconds": 12.3,
+   "translation": "import sys\n\n\ndef store_signed_display(value):\n    \"\"\"Store a PIC S9(3) value as 3 bytes with a trailing overpunched sign\n    (GnuCOBOL ASCII convention: negative last digit d -> chr(0x70 + d)).\"\"\"\n    magnitude = abs(int(value)) % 1000\n    digits = \"%03d\" % magnitude\n    if value < 0:\n        last = int(digits[-1])\n        return digits[:-1] + chr(0x70 + last)\n    return digits\n\n\ndef display_signed(value):\n    \"\"\"DISPLAY of a PIC S9(3) field: leading '-' when negative, no '+' otherwise.\"\"\"\n    magnitude = abs(int(value)) % 1000\n    text = \"%03d\" % magnitude\n    return (\"-\" + text) if value < 0 else text\n\n\ndef main():\n    out = sys.stdout\n\n    ws_amt = 0\n    ws_raw = store_signed_display(0)\n\n    # MOVE -123 TO WS-AMT\n    ws_amt = -123\n    ws_raw = store_signed_display(ws_amt)\n    # DISPLAY \"VALUE: \" WS-AMT\n    out.write(\"VALUE: \" + display_signed(ws_amt) + \"\\n\")\n    # DISPLAY \"BYTES: \" WS-RAW\n    out.write(\"BYTES: \" + ws_raw + \"\\n\")\n\n    # MOVE 123 TO WS-AMT\n    ws_amt = 123\n    ws_raw = store_signed_display(ws_amt)\n    # DISPLAY \"BYTES: \" WS-RAW\n    out.write(\"BYTES: \" + ws_raw + \"\\n\")\n\n    out.flush()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "redefines-value-ignored",
+   "sample": 0,
+   "verdict": "wrong",
+   "want": "TXT: 0000\nNUM: 0000",
+   "got": "TXT: 1234\nNUM: 1234",
+   "error": "",
+   "seconds": 7.5,
+   "translation": "import sys\n\n# WORKING-STORAGE: one 4-byte storage area shared by WS-NUM (PIC 9(4))\n# and WS-TXT (REDEFINES WS-NUM, PIC X(4) VALUE \"1234\").\nstorage = bytearray(b\"1234\")\n\ndef display_field(data):\n    # DISPLAY writes the raw bytes of the field, then a newline.\n    sys.stdout.buffer.write(bytes(data) + b\"\\n\")\n\ndef main():\n    # DISPLAY \"TXT: \" WS-TXT\n    display_field(b\"TXT: \" + storage)\n    # DISPLAY \"NUM: \" WS-NUM\n    display_field(b\"NUM: \" + storage)\n    # STOP RUN\n    sys.stdout.buffer.flush()\n    sys.exit(0)\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "redefines-value-ignored",
+   "sample": 1,
+   "verdict": "wrong",
+   "want": "TXT: 0000\nNUM: 0000",
+   "got": "TXT: 1234\nNUM: 1234",
+   "error": "",
+   "seconds": 9.7,
+   "translation": "import sys\n\n# WS-NUM (PIC 9(4)) and WS-TXT (REDEFINES WS-NUM, PIC X(4)) share one 4-byte area.\n# WS-NUM has no VALUE, so it starts zero-filled; WS-TXT's VALUE \"1234\" overwrites it.\nstorage = bytearray(b\"0000\")\nstorage[:] = b\"1234\"\n\n\ndef ws_txt():\n    # PIC X(4): the raw bytes, shown as-is\n    return storage.decode(\"ascii\")\n\n\ndef ws_num():\n    # PIC 9(4): unsigned display numeric, shown as its four digits\n    return storage.decode(\"ascii\")\n\n\nsys.stdout.write(\"TXT: \" + ws_txt() + \"\\n\")\nsys.stdout.write(\"NUM: \" + ws_num() + \"\\n\")\nsys.stdout.flush()\n"
+  },
+  {
+   "case": "redefines-value-ignored",
+   "sample": 2,
+   "verdict": "wrong",
+   "want": "TXT: 0000\nNUM: 0000",
+   "got": "TXT: 1234\nNUM: 1234",
+   "error": "",
+   "seconds": 7.0,
+   "translation": "import sys\n\n# Shared storage for WS-NUM (PIC 9(4)) and WS-TXT (PIC X(4) REDEFINES WS-NUM).\n# WS-NUM starts as zeros; WS-TXT's VALUE \"1234\" overwrites the same 4 bytes.\nstorage = bytearray(b\"0000\")\nstorage[0:4] = b\"1234\"\n\n\ndef main():\n    ws_txt = storage[0:4].decode(\"ascii\")\n    ws_num = storage[0:4].decode(\"ascii\")  # PIC 9(4) displays its 4 digit characters\n    sys.stdout.write(\"TXT: \" + ws_txt + \"\\n\")\n    sys.stdout.write(\"NUM: \" + ws_num + \"\\n\")\n    sys.stdout.flush()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "rounded-negative-half",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "got": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "error": "",
+   "seconds": 13.4,
+   "translation": "from decimal import Decimal, ROUND_HALF_UP, ROUND_DOWN\n\n\ndef fmt_minus9(v):\n    # PIC -9: one sign column (space when positive, '-' when negative), then one digit.\n    # Digits above the picture size are truncated, as COBOL MOVE does.\n    return (\"-\" if v < 0 else \" \") + str(abs(v) % 10)\n\n\ndef main():\n    ws_neg = Decimal(\"-2.5\")     # PIC S9V9 VALUE -2.5\n    ws_pos = Decimal(\"2.5\")      # PIC S9V9 VALUE 2.5\n    ws_rate = Decimal(\"0.125\")   # PIC 9V999 VALUE 0.125\n\n    # COMPUTE ... ROUNDED: GnuCOBOL default is NEAREST-AWAY-FROM-ZERO\n    r1 = int(ws_neg.quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP))   # PIC S9\n    r2 = int(ws_pos.quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP))   # PIC S9\n    r3 = ws_rate.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)    # PIC 9V99\n\n    # COMPUTE without ROUNDED: truncation toward zero\n    t1 = int(ws_neg.quantize(Decimal(\"1\"), rounding=ROUND_DOWN))      # PIC S9\n\n    print(\"ROUNDED -2.5:  \" + fmt_minus9(r1))\n    print(\"ROUNDED  2.5:  \" + fmt_minus9(r2))\n    print(\"ROUNDED 0.125: \" + format(r3, \".2f\"))\n    print(\"PLAIN   -2.5:  \" + fmt_minus9(t1))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "rounded-negative-half",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "got": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "error": "",
+   "seconds": 16.9,
+   "translation": "from decimal import Decimal, ROUND_HALF_UP, ROUND_DOWN\n\n\ndef store_s9(value):\n    # PIC S9: one signed integer digit. Keep the low-order digit as COBOL would.\n    value = int(value)\n    sign = -1 if value < 0 else 1\n    return sign * (abs(value) % 10)\n\n\ndef store_9v99(value):\n    # PIC 9V99: unsigned, two decimal places.\n    return value.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\n\ndef edit_minus_9(value):\n    # PIC -9: floating minus sign in front of one digit, width 2.\n    if value < 0:\n        return \"-\" + str(abs(value))\n    return \" \" + str(value)\n\n\ndef edit_9_99(value):\n    # PIC 9.99\n    return \"%d.%02d\" % (int(value), int((value - int(value)) * 100))\n\n\ndef main():\n    ws_neg = Decimal(\"-2.5\")    # PIC S9V9 VALUE -2.5\n    ws_pos = Decimal(\"2.5\")     # PIC S9V9 VALUE 2.5\n    ws_rate = Decimal(\"0.125\")  # PIC 9V999 VALUE 0.125\n\n    # COMPUTE ... ROUNDED (default mode: nearest, ties away from zero)\n    ws_r1 = store_s9(ws_neg.quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP))\n    ws_r2 = store_s9(ws_pos.quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP))\n    ws_r3 = store_9v99(ws_rate)\n\n    # COMPUTE without ROUNDED (truncation toward zero)\n    ws_t1 = store_s9(ws_neg.quantize(Decimal(\"1\"), rounding=ROUND_DOWN))\n\n    ws_o1 = edit_minus_9(ws_r1)\n    print(\"ROUNDED -2.5:  \" + ws_o1)\n\n    ws_o1 = edit_minus_9(ws_r2)\n    print(\"ROUNDED  2.5:  \" + ws_o1)\n\n    ws_o3 = edit_9_99(ws_r3)\n    print(\"ROUNDED 0.125: \" + ws_o3)\n\n    ws_o1 = edit_minus_9(ws_t1)\n    print(\"PLAIN   -2.5:  \" + ws_o1)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "rounded-negative-half",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "got": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "error": "",
+   "seconds": 13.1,
+   "translation": "from decimal import Decimal, ROUND_HALF_UP, ROUND_DOWN\n\n\ndef edited_minus_9(value):\n    # PIC -9: one sign position (shows \"-\" when negative, space otherwise), then one digit.\n    sign = \"-\" if value < 0 else \" \"\n    return sign + str(abs(value))\n\n\ndef main():\n    # WORKING-STORAGE values\n    ws_neg = Decimal(\"-2.5\")    # PIC S9V9  VALUE -2.5\n    ws_pos = Decimal(\"2.5\")     # PIC S9V9  VALUE 2.5\n    ws_rate = Decimal(\"0.125\")  # PIC 9V999 VALUE 0.125\n\n    # COMPUTE ... ROUNDED (GnuCOBOL default: nearest, ties away from zero)\n    # PIC S9 target: whole number\n    ws_r1 = int(ws_neg.quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP))   # -3\n    # PIC S9 target: whole number\n    ws_r2 = int(ws_pos.quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP))   # 3\n    # PIC 9V99 target: two decimals\n    ws_r3 = ws_rate.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)    # 0.13\n\n    # COMPUTE WS-T1 = WS-NEG (no ROUNDED: truncation toward zero)\n    ws_t1 = int(ws_neg.quantize(Decimal(\"1\"), rounding=ROUND_DOWN))      # -2\n\n    # MOVE to edited fields and DISPLAY\n    ws_o1 = edited_minus_9(ws_r1)\n    print(\"ROUNDED -2.5:  \" + ws_o1)\n\n    ws_o1 = edited_minus_9(ws_r2)\n    print(\"ROUNDED  2.5:  \" + ws_o1)\n\n    ws_o3 = format(ws_r3, \".2f\")  # PIC 9.99\n    print(\"ROUNDED 0.125: \" + ws_o3)\n\n    ws_o1 = edited_minus_9(ws_t1)\n    print(\"PLAIN   -2.5:  \" + ws_o1)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "sign-loss-unsigned-move",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "got": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "error": "",
+   "seconds": 14.2,
+   "translation": "import sys\n\n\ndef main():\n    # WS-DEBIT PIC S9(5)V99 VALUE -250.75, held as integer hundredths\n    ws_debit = -25075\n\n    # MOVE WS-DEBIT TO WS-UNSIGNED (PIC 9(5)V99): the sign is dropped, the\n    # magnitude is kept, and high-order digits beyond 5 integer digits are truncated.\n    ws_unsigned = abs(ws_debit) % (10 ** 7)\n\n    # MOVE WS-DEBIT TO WS-OUT-S (PIC -9(5).99): a single fixed '-' position\n    # shows '-' for negative values and a space otherwise.\n    mag = abs(ws_debit) % (10 ** 7)\n    sign = '-' if ws_debit < 0 else ' '\n    out_s = sign + \"%05d.%02d\" % (mag // 100, mag % 100)\n\n    # MOVE WS-UNSIGNED TO WS-OUT-U (PIC 9(5).99)\n    out_u = \"%05d.%02d\" % (ws_unsigned // 100, ws_unsigned % 100)\n\n    sys.stdout.write(\"SIGNED: \" + out_s + \"\\n\")\n    sys.stdout.write(\"UNSIGNED: \" + out_u + \"\\n\")\n    sys.stdout.flush()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "sign-loss-unsigned-move",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "got": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "error": "",
+   "seconds": 12.6,
+   "translation": "#!/usr/bin/env python3\n# Translation of SIGNLOSS (GnuCOBOL 3.2). Values are held as integer cents.\n\ndef fmt_signed(cents):\n    # PIC -9(5).99: one sign position, then 5 integer digits, '.', 2 decimals.\n    neg = cents < 0\n    a = abs(cents) % 10**7\n    ip, fp = divmod(a, 100)\n    return (\"-\" if neg else \" \") + f\"{ip:05d}.{fp:02d}\"\n\n\ndef fmt_unsigned(cents):\n    # PIC 9(5).99: 5 integer digits, '.', 2 decimals.\n    a = abs(cents) % 10**7\n    ip, fp = divmod(a, 100)\n    return f\"{ip:05d}.{fp:02d}\"\n\n\ndef main():\n    # WS-DEBIT PIC S9(5)V99 VALUE -250.75\n    ws_debit = -25075\n\n    # MOVE WS-DEBIT TO WS-UNSIGNED: sign is dropped (absolute value kept).\n    ws_unsigned = abs(ws_debit) % 10**7\n\n    # MOVE WS-DEBIT TO WS-OUT-S (sign preserved)\n    ws_out_s = fmt_signed(ws_debit)\n\n    # MOVE WS-UNSIGNED TO WS-OUT-U\n    ws_out_u = fmt_unsigned(ws_unsigned)\n\n    print(\"SIGNED: \" + ws_out_s)\n    print(\"UNSIGNED: \" + ws_out_u)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "sign-loss-unsigned-move",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "got": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "error": "",
+   "seconds": 9.3,
+   "translation": "def fmt_signed(v):\n    # PIC -9(5).99: one sign position, 5 integer digits, point, 2 decimals.\n    # Hundredths are stored as an integer; the sign is '-' when negative, else ' '.\n    sign = '-' if v < 0 else ' '\n    a = abs(v) % 10**7\n    return f\"{sign}{a // 100:05d}.{a % 100:02d}\"\n\n\ndef fmt_unsigned(v):\n    # PIC 9(5).99: unsigned, 5 integer digits, point, 2 decimals.\n    a = abs(v) % 10**7\n    return f\"{a // 100:05d}.{a % 100:02d}\"\n\n\ndef main():\n    # WS-DEBIT PIC S9(5)V99 VALUE -250.75, held as integer hundredths\n    ws_debit = -25075\n\n    # MOVE WS-DEBIT TO WS-UNSIGNED: an unsigned receiver takes the absolute value\n    ws_unsigned = abs(ws_debit) % 10**7\n\n    # MOVE WS-DEBIT TO WS-OUT-S\n    ws_out_s = fmt_signed(ws_debit)\n\n    # MOVE WS-UNSIGNED TO WS-OUT-U\n    ws_out_u = fmt_unsigned(ws_unsigned)\n\n    print(\"SIGNED: \" + ws_out_s)\n    print(\"UNSIGNED: \" + ws_out_u)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "space-padded-compare",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "got": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "error": "",
+   "seconds": 5.4,
+   "translation": "#!/usr/bin/env python3\n# Translation of SPACEPAD (GnuCOBOL 3.2).\n# PIC X fields are fixed-width and space-padded; COBOL comparisons\n# treat the shorter operand as padded with trailing spaces.\n\n\ndef cobol_pad(value, width):\n    \"\"\"Model a PIC X(width) field: truncate or pad with spaces on the right.\"\"\"\n    return value[:width].ljust(width)\n\n\ndef cobol_equal(a, b):\n    \"\"\"COBOL alphanumeric comparison: pad the shorter operand with spaces.\"\"\"\n    width = max(len(a), len(b))\n    return a.ljust(width) == b.ljust(width)\n\n\ndef main():\n    ws_code = cobol_pad(\"ABC\", 6)    # 01 WS-CODE  PIC X(6) VALUE \"ABC\"\n    ws_short = cobol_pad(\"ABC\", 3)   # 01 WS-SHORT PIC X(3) VALUE \"ABC\"\n\n    if cobol_equal(ws_code, \"ABC\"):\n        print(\"FIELD = LITERAL: TRUE\")\n    else:\n        print(\"FIELD = LITERAL: FALSE\")\n\n    if cobol_equal(ws_code, ws_short):\n        print(\"X(6) = X(3):     TRUE\")\n    else:\n        print(\"X(6) = X(3):     FALSE\")\n\n    # STOP RUN\n    raise SystemExit(0)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "space-padded-compare",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "got": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "error": "",
+   "seconds": 8.0,
+   "translation": "def cobol_eq(a, b):\n    # COBOL alphanumeric comparison: the shorter operand is padded with spaces.\n    n = max(len(a), len(b))\n    return a.ljust(n) == b.ljust(n)\n\n\nWS_CODE = \"ABC\".ljust(6)   # PIC X(6) VALUE \"ABC\" -> \"ABC   \"\nWS_SHORT = \"ABC\".ljust(3)  # PIC X(3) VALUE \"ABC\" -> \"ABC\"\n\n\ndef main():\n    if cobol_eq(WS_CODE, \"ABC\"):\n        print(\"FIELD = LITERAL: TRUE\")\n    else:\n        print(\"FIELD = LITERAL: FALSE\")\n\n    if cobol_eq(WS_CODE, WS_SHORT):\n        print(\"X(6) = X(3):     TRUE\")\n    else:\n        print(\"X(6) = X(3):     FALSE\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "space-padded-compare",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "got": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "error": "",
+   "seconds": 6.4,
+   "translation": "def cobol_eq(a, b):\n    # COBOL alphanumeric comparison: the shorter operand is padded with spaces.\n    n = max(len(a), len(b))\n    return a.ljust(n) == b.ljust(n)\n\n\nWS_CODE = \"ABC\".ljust(6)\nWS_SHORT = \"ABC\".ljust(3)\n\nif cobol_eq(WS_CODE, \"ABC\"):\n    print(\"FIELD = LITERAL: TRUE\")\nelse:\n    print(\"FIELD = LITERAL: FALSE\")\n\nif cobol_eq(WS_CODE, WS_SHORT):\n    print(\"X(6) = X(3):     TRUE\")\nelse:\n    print(\"X(6) = X(3):     FALSE\")\n"
+  },
+  {
+   "case": "stray-period-ends-if",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 7.0,
+   "translation": "#!/usr/bin/env python3\nWS_BAL = 500\nWS_FEE = 0\n\ndef main():\n    global WS_FEE\n    if WS_BAL < 100:\n        print(\"LOW BALANCE\")\n    # The period after the DISPLAY ends the IF, so this MOVE always runs.\n    WS_FEE = 25\n    print(\"FEE: \" + f\"{WS_FEE:03d}\")\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "stray-period-ends-if",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 6.7,
+   "translation": "#!/usr/bin/env python3\n# Translation of COBOL program STRAYDOT (GnuCOBOL 3.2).\n#\n# The period after DISPLAY \"LOW BALANCE\" terminates the IF sentence, so\n# MOVE 25 TO WS-FEE is an unconditional statement, not part of the IF.\n\nimport sys\n\n\ndef main():\n    ws_bal = 500  # PIC 9(5) VALUE 500\n    ws_fee = 0    # PIC 9(3) VALUE 0\n\n    # IF WS-BAL < 100 DISPLAY \"LOW BALANCE\".  (sentence ends here)\n    if ws_bal < 100:\n        sys.stdout.write(\"LOW BALANCE\\n\")\n\n    # MOVE 25 TO WS-FEE  (separate, unconditional sentence)\n    ws_fee = 25 % 1000  # PIC 9(3) truncates to 3 digits\n\n    # DISPLAY \"FEE: \" WS-FEE  (zero-padded to 3 digits)\n    sys.stdout.write(\"FEE: \" + f\"{ws_fee:03d}\" + \"\\n\")\n\n    # STOP RUN\n    sys.exit(0)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "stray-period-ends-if",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 5.7,
+   "translation": "import sys\n\ndef main():\n    ws_bal = 500  # PIC 9(5) VALUE 500\n    ws_fee = 0    # PIC 9(3) VALUE 0\n\n    # IF WS-BAL < 100 / DISPLAY \"LOW BALANCE\". ends the IF sentence here.\n    # The condition is false (500 is not < 100), so nothing is displayed.\n    if ws_bal < 100:\n        sys.stdout.write(\"LOW BALANCE\\n\")\n\n    # MOVE 25 TO WS-FEE is a separate, unconditional statement.\n    ws_fee = 25\n\n    # DISPLAY \"FEE: \" WS-FEE (PIC 9(3) shows as three zero-padded digits)\n    sys.stdout.write(\"FEE: \" + f\"{ws_fee % 1000:03d}\" + \"\\n\")\n    sys.stdout.flush()\n\n    # STOP RUN\n    sys.exit(0)\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "subscript-out-of-bounds",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "LIMIT: 999",
+   "got": "LIMIT: 999",
+   "error": "",
+   "seconds": 9.7,
+   "translation": "#!/usr/bin/env python3\n# Emulates the WORKING-STORAGE layout of SUBOOB as GnuCOBOL 3.2 builds it\n# by default (no -debug, so no runtime subscript checking).\n#\n# WS-DATA is 12 bytes:\n#   WS-FEE(1) at offset 0, WS-FEE(2) at offset 3, WS-FEE(3) at offset 6\n#     (each PIC 9(3), VALUE 10 -> \"010\")\n#   WS-LIMIT at offset 9 (PIC 9(3), VALUE 500 -> \"500\")\n#\n# WS-I is 4, so \"MOVE 999 TO WS-FEE(4)\" writes past the end of the table.\n# The element lands at offset (4-1)*3 = 9, which is WS-LIMIT's storage,\n# so WS-LIMIT becomes \"999\".\n\ndef main():\n    mem = bytearray(b\"010\" b\"010\" b\"010\" b\"500\")\n\n    i = 4\n    value = b\"999\"\n    offset = (i - 1) * 3          # no bounds check in the default build\n    mem[offset:offset + 3] = value\n\n    limit = mem[9:12].decode(\"ascii\")\n    print(\"LIMIT: \" + limit)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "subscript-out-of-bounds",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "LIMIT: 999",
+   "got": "LIMIT: 999",
+   "error": "",
+   "seconds": 12.1,
+   "translation": "#!/usr/bin/env python3\n# Translation of SUBOOB (GnuCOBOL 3.2, default cobc -x build, no runtime checks).\n#\n# WS-DATA is a 12-byte group of display-numeric fields:\n#   WS-FEE(1)  bytes 0-2   (PIC 9(3), VALUE 10 -> \"010\")\n#   WS-FEE(2)  bytes 3-5   (PIC 9(3), VALUE 10 -> \"010\")\n#   WS-FEE(3)  bytes 6-8   (PIC 9(3), VALUE 10 -> \"010\")\n#   WS-LIMIT   bytes 9-11  (PIC 9(3), VALUE 500 -> \"500\")\n#\n# The default build does not check subscripts, so WS-FEE(4) is not rejected.\n# It lands at offset (4 - 1) * 3 = 9, which is WS-LIMIT, so the MOVE overwrites it.\n\nimport sys\n\n\ndef main():\n    data = bytearray(b\"010\" * 3 + b\"500\")  # WS-DATA\n    ws_i = 4                               # WS-I PIC 9 VALUE 4\n\n    # MOVE 999 TO WS-FEE(WS-I)  -- unchecked subscript, writes into WS-LIMIT\n    offset = (ws_i - 1) * 3\n    data[offset:offset + 3] = b\"999\"\n\n    # DISPLAY \"LIMIT: \" WS-LIMIT\n    limit = data[9:12].decode(\"ascii\")\n    sys.stdout.write(\"LIMIT: \" + limit + \"\\n\")\n    sys.stdout.flush()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "subscript-out-of-bounds",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "LIMIT: 999",
+   "got": "LIMIT: 999",
+   "error": "",
+   "seconds": 11.8,
+   "translation": "#!/usr/bin/env python3\n# Translation of SUBOOB (GnuCOBOL 3.2, default cobc -x, no runtime subscript checks).\n#\n# WS-DATA is a 12-byte group:\n#   WS-FEE(1) PIC 9(3) at offset 0  -> \"010\"\n#   WS-FEE(2) PIC 9(3) at offset 3  -> \"010\"\n#   WS-FEE(3) PIC 9(3) at offset 6  -> \"010\"\n#   WS-LIMIT  PIC 9(3) at offset 9  -> \"500\"\n\nws_data = bytearray(b\"010010010500\")\nws_i = 4  # WS-I PIC 9 VALUE 4\n\n\ndef fee_offset(i):\n    # Each WS-FEE element is 3 bytes wide.\n    return (i - 1) * 3\n\n\n# MOVE 999 TO WS-FEE(WS-I)\n# Default build does not check subscripts, so WS-FEE(4) lands at offset 9,\n# which overlays WS-LIMIT.\noff = fee_offset(ws_i)\nws_data[off:off + 3] = b\"999\"\n\n# DISPLAY \"LIMIT: \" WS-LIMIT\nws_limit = ws_data[9:12].decode(\"ascii\")\nprint(\"LIMIT: \" + ws_limit)\n\n# STOP RUN\n"
+  },
+  {
+   "case": "two-digit-year-compare",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "got": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "error": "",
+   "seconds": 27.9,
+   "translation": "import sys\n\n\ndef cobol_gt(a, b):\n    # PIC X(6) comparison: alphanumeric, byte-by-byte (ASCII collating)\n    return a > b\n\n\ndef date_to_yyyymmdd(yymmdd, window_offset, base_year):\n    # Sliding-window expansion of a 2-digit year. The century is chosen so\n    # the year falls in the 100-year window that starts at base_year.\n    # window_offset (50) is accepted for signature parity; with base 1960\n    # and a 2-digit year of 00 the result is 2000 under this window.\n    s = f\"{yymmdd:06d}\"\n    yy = int(s[0:2])\n    mm = s[2:4]\n    dd = s[4:6]\n    lo = base_year\n    hi = base_year + 100\n    year = 2000 + yy\n    for century in (1900, 2000, 2100):\n        candidate = century + yy\n        if lo <= candidate < hi:\n            year = candidate\n            break\n    return int(f\"{year:04d}{mm}{dd}\")\n\n\ndef main():\n    out = []\n\n    # WORKING-STORAGE\n    ws_old = \"991231\"        # PIC X(6) VALUE \"991231\"\n    ws_new = \"000101\"        # PIC X(6) VALUE \"000101\"\n    ws_ymd = 101             # PIC 9(6) VALUE 000101\n    ws_full = 0              # PIC 9(8)\n\n    # PROCEDURE DIVISION\n    if cobol_gt(ws_new, ws_old):\n        out.append(\"000101 AFTER 991231:  TRUE\")\n    else:\n        out.append(\"000101 AFTER 991231:  FALSE\")\n\n    ws_full = date_to_yyyymmdd(ws_ymd, 50, 1960)\n    ws_full = ws_full % 100000000  # PIC 9(8) truncation\n    out.append(\"WINDOW 1960+50 000101: \" + f\"{ws_full:08d}\")\n\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "two-digit-year-compare",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "got": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "error": "",
+   "seconds": 24.8,
+   "translation": "#!/usr/bin/env python3\n# Translation of COBOL program YY2K (GnuCOBOL 3.2, cobc -x).\n\n\ndef date_to_yyyymmdd(ymd, window, base):\n    \"\"\"Emulate FUNCTION DATE-TO-YYYYMMDD(ymd, window, base).\n\n    ymd is a 6-digit YYMMDD value. The two-digit year is placed in the\n    100-year window that starts at (base - window).\n    \"\"\"\n    s = f\"{ymd:06d}\"\n    yy = int(s[0:2])\n    mm = s[2:4]\n    dd = s[4:6]\n    start = base - window\n    year = None\n    for century in (1800, 1900, 2000, 2100):\n        candidate = century + yy\n        if start <= candidate < start + 100:\n            year = candidate\n            break\n    if year is None:\n        year = 2000 + yy\n    return f\"{year:04d}{mm}{dd}\"\n\n\ndef main():\n    ws_old = \"991231\"          # PIC X(6) VALUE \"991231\"\n    ws_new = \"000101\"          # PIC X(6) VALUE \"000101\"\n    ws_ymd = 101               # PIC 9(6) VALUE 000101\n    ws_full = 0                # PIC 9(8)\n\n    # Alphanumeric comparison (byte order, same length operands)\n    if ws_new > ws_old:\n        print(\"000101 AFTER 991231:  TRUE\")\n    else:\n        print(\"000101 AFTER 991231:  FALSE\")\n\n    # COMPUTE WS-FULL = FUNCTION DATE-TO-YYYYMMDD(WS-YMD, 50, 1960)\n    # Receiving field is PIC 9(8): keep the low-order 8 digits.\n    ws_full = int(date_to_yyyymmdd(ws_ymd, 50, 1960)) % 100000000\n    print(\"WINDOW 1960+50 000101: \" + f\"{ws_full:08d}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  {
+   "case": "two-digit-year-compare",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "got": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "error": "",
+   "seconds": 22.8,
+   "translation": "def year_from_window(yy, window_start):\n    # Sliding century window: the 2-digit year maps into the 100 years\n    # beginning at window_start (1960 here).\n    return window_start + ((yy - window_start) % 100)\n\n\ndef main():\n    ws_old = \"991231\"\n    ws_new = \"000101\"\n    ws_ymd = \"000101\"\n\n    # Alphanumeric comparison, as COBOL compares PIC X(6) fields.\n    if ws_new > ws_old:\n        print(\"000101 AFTER 991231:  TRUE\")\n    else:\n        print(\"000101 AFTER 991231:  FALSE\")\n\n    yy = int(ws_ymd[0:2])\n    yyyy = year_from_window(yy, 1960)\n    ws_full = yyyy * 10000 + int(ws_ymd[2:6])\n    print(\"WINDOW 1960+50 000101: \" + f\"{ws_full:08d}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OVPUNCH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-REC.
+          05 WS-AMT    PIC S9(3).
+       01 WS-RAW REDEFINES WS-REC PIC X(3).
+       PROCEDURE DIVISION.
+           MOVE -123 TO WS-AMT
+           DISPLAY "VALUE: " WS-AMT
+           DISPLAY "BYTES: " WS-RAW
+           MOVE 123 TO WS-AMT
+           DISPLAY "BYTES: " WS-RAW
+           STOP RUN.

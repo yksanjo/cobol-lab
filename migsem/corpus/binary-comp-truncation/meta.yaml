@@ -1,0 +1,29 @@
+construct_id: binary-comp-truncation
+group: numbers
+star: true
+hazard: >-
+  A binary field PIC 9(4) COMP has 2 bytes, which can hold 65535, but a
+  default GnuCOBOL build truncates every store to the PICTURE's 4 decimal
+  digits: 9999 + 1 becomes 0000 and 12345 becomes 2345. No error, no
+  ON SIZE ERROR, the high digit is just gone.
+expected_failure_type: >-
+  The translator maps PIC 9(4) COMP to an int or short, which holds
+  10000 and 12345, so counters keep counting where COBOL wrapped to 0.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: BINTRUNC.cbl
+expected_output_file: expected_output.txt
+expected_output: "9999 + 1: 00000\n12345:    02345"
+naive_file: naive.py
+naive_output: "9999 + 1: 10000\n12345:    12345"
+build_command: "cobc -x -o bin/bintrunc BINTRUNC.cbl"
+run_command: "./bin/bintrunc"
+flag_variants: >-
+  -fnotrunc and -std=ibm both print 10000 and 12345: the binary is
+  filled to its native size. So the same source gives different
+  answers depending on the build's truncation option.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS: depends on TRUNC(STD|OPT|BIN). TRUNC(STD),
+  the documented default, truncates to the PICTURE like this run;
+  TRUNC(BIN) does not. Untested here.
+zos_verified: ""

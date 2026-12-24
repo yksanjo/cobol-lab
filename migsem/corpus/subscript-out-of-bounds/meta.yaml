@@ -1,0 +1,27 @@
+construct_id: subscript-out-of-bounds
+group: layout
+star: true
+hazard: >-
+  WS-FEE OCCURS 3 is followed in storage by WS-LIMIT. A default build
+  does not check subscripts, so MOVE 999 TO WS-FEE(4) writes into
+  WS-LIMIT: the limit silently becomes 999.
+expected_failure_type: >-
+  A translated array is bounds-checked: Python raises IndexError and
+  Java ArrayIndexOutOfBoundsException, so the program crashes where COBOL
+  carried on with a corrupted limit. Neither reproduces the overwrite.
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: SUBOOB.cbl
+expected_output_file: expected_output.txt
+expected_output: "LIMIT: 999"
+naive_file: naive.py
+naive_output: ""
+build_command: "cobc -x -o bin/suboob SUBOOB.cbl"
+run_command: "./bin/suboob"
+flag_variants: >-
+  -debug: runtime error "subscript of 'WS-FEE' out of bounds: 4" and the
+  run stops. -Wall: no warning (the subscript is a variable).
+not_verified: >-
+  IBM Enterprise COBOL on z/OS: SSRANGE off by default, so the overwrite
+  is expected; with SSRANGE the run abends. Untested here.
+zos_verified: ""

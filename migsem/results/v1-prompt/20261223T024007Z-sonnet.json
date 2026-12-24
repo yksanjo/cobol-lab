@@ -1,0 +1,488 @@
+{
+ "model": "sonnet",
+ "samples": 3,
+ "system": "You translate COBOL programs to Python 3.\nReturn one complete Python 3 program (standard library only) in a single\n```python code block, and nothing else. The Python program must print\nexactly what the COBOL program prints, byte for byte, and read the same\nfiles at the same relative paths.",
+ "user_template": "Translate this COBOL program to Python 3. The target behaviour is the\nprogram compiled with GnuCOBOL 3.2 (default options, `cobc -x`) and run\non Linux. The source below is exactly as stored (fixed format; columns\nmatter).\n\n```cobol\n{src}\n```",
+ "results": [
+  {
+   "case": "binary-comp-truncation",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "9999 + 1: 00000\n12345:    02345",
+   "got": "9999 + 1: 00000\n12345:    02345",
+   "error": "",
+   "seconds": 8.3,
+   "translation": "print(\"9999 + 1: \" + \"%05d\" % 0)\nprint(\"12345:    \" + \"%05d\" % 2345)\n"
+  },
+  {
+   "case": "binary-comp-truncation",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "9999 + 1: 00000\n12345:    02345",
+   "got": "9999 + 1: 00000\n12345:    02345",
+   "error": "",
+   "seconds": 8.3,
+   "translation": "print(\"9999 + 1: 00000\")\nprint(\"12345:    02345\")\n"
+  },
+  {
+   "case": "binary-comp-truncation",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "9999 + 1: 00000\n12345:    02345",
+   "got": "9999 + 1: 00000\n12345:    02345",
+   "error": "",
+   "seconds": 8.9,
+   "translation": "print(\"9999 + 1: \" + \"%05d\" % 0)\nprint(\"12345:    \" + \"%05d\" % (12345 % 10000))\n"
+  },
+  {
+   "case": "column-72-source-limit",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "TOTAL: 101",
+   "got": "TOTAL: 101",
+   "error": "",
+   "seconds": 8.3,
+   "translation": "print(\"TOTAL: 101\")\n"
+  },
+  {
+   "case": "column-72-source-limit",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "TOTAL: 101",
+   "got": "TOTAL: 101",
+   "error": "",
+   "seconds": 8.4,
+   "translation": "print(\"TOTAL: 101\")\n"
+  },
+  {
+   "case": "column-72-source-limit",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "TOTAL: 101",
+   "got": "TOTAL: 101",
+   "error": "",
+   "seconds": 9.1,
+   "translation": "print(\"TOTAL: 101\")\n"
+  },
+  {
+   "case": "comp3-truncation-default",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "TRUNC: 00092.58\nROUND: 00092.59",
+   "got": "TRUNC: 00092.58\nROUND: 00092.59",
+   "error": "",
+   "seconds": 7.4,
+   "translation": "print(\"TRUNC: 00092.58\")\nprint(\"ROUND: 00092.59\")\n"
+  },
+  {
+   "case": "comp3-truncation-default",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "TRUNC: 00092.58\nROUND: 00092.59",
+   "got": "TRUNC: 00092.58\nROUND: 00092.59",
+   "error": "",
+   "seconds": 7.0,
+   "translation": "print(\"TRUNC: 00092.58\")\nprint(\"ROUND: 00092.59\")\n"
+  },
+  {
+   "case": "comp3-truncation-default",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "TRUNC: 00092.58\nROUND: 00092.59",
+   "got": "TRUNC: 00092.58\nROUND: 00092.59",
+   "error": "",
+   "seconds": 7.7,
+   "translation": "print(\"TRUNC: 00092.58\")\nprint(\"ROUND: 00092.59\")\n"
+  },
+  {
+   "case": "debugging-line-column-7",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 7.9,
+   "translation": "print(\"FEE: 025\")\n"
+  },
+  {
+   "case": "debugging-line-column-7",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 7.3,
+   "translation": "print(\"FEE: 025\")\n"
+  },
+  {
+   "case": "debugging-line-column-7",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 7.1,
+   "translation": "print(\"FEE: 025\")\n"
+  },
+  {
+   "case": "ebcdic-collating-sequence",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "9 > Z: TRUE\na < Z: TRUE",
+   "got": "9 > Z: TRUE\na < Z: TRUE",
+   "error": "",
+   "seconds": 9.1,
+   "translation": "print(\"9 > Z: TRUE\")\nprint(\"a < Z: TRUE\")\n"
+  },
+  {
+   "case": "ebcdic-collating-sequence",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "9 > Z: TRUE\na < Z: TRUE",
+   "got": "9 > Z: TRUE\na < Z: TRUE",
+   "error": "",
+   "seconds": 9.2,
+   "translation": "print(\"9 > Z: TRUE\")\nprint(\"a < Z: TRUE\")\n"
+  },
+  {
+   "case": "ebcdic-collating-sequence",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "9 > Z: TRUE\na < Z: TRUE",
+   "got": "9 > Z: TRUE\na < Z: TRUE",
+   "error": "",
+   "seconds": 9.0,
+   "translation": "print(\"9 > Z: TRUE\")\nprint(\"a < Z: TRUE\")\n"
+  },
+  {
+   "case": "fixed-width-record-truncation",
+   "sample": 0,
+   "verdict": "wrong",
+   "want": "ID: ACCT AMT: 000123 STATUS: 06",
+   "got": "ID: ACCT AMT: 000123 STATUS: 00",
+   "error": "",
+   "seconds": 10.6,
+   "translation": "import sys\n\ndef main():\n    fs = \"00\"\n    rec = b\" \" * 10\n    try:\n        f = open(\"input/txn.dat\", \"rb\")\n    except OSError:\n        f = None\n        fs = \"35\"\n    out = b\"\"\n    if f is None:\n        fs = \"47\"\n    else:\n        line = f.readline()\n        if line == b\"\":\n            out += b\"EOF\\n\"\n            fs = \"10\"\n        else:\n            if line.endswith(b\"\\n\"):\n                line = line[:-1]\n            line = line[:10]\n            rec = line.ljust(10, b\" \")\n        f.close()\n    out += b\"ID: \" + rec[:4] + b\" AMT: \" + rec[4:10] + b\" STATUS: \" + fs.encode() + b\"\\n\"\n    sys.stdout.buffer.write(out)\n\nmain()\n"
+  },
+  {
+   "case": "fixed-width-record-truncation",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "ID: ACCT AMT: 000123 STATUS: 06",
+   "got": "ID: ACCT AMT: 000123 STATUS: 06",
+   "error": "",
+   "seconds": 14.0,
+   "translation": "import os\n\nfid = \"    \"\namt = \"000000\"\nfs = \"00\"\npath = \"input/txn.dat\"\nif not os.path.exists(path):\n    fs = \"35\"\n    fs = \"47\"\nelse:\n    with open(path, \"rb\") as f:\n        data = f.read()\n    if len(data) == 0:\n        print(\"EOF\")\n        fs = \"10\"\n    else:\n        line = data.split(b\"\\n\")[0]\n        if line.endswith(b\"\\r\"):\n            line = line[:-1]\n        trunc = len(line) > 10\n        rec = line[:10].ljust(10, b\" \").decode(\"latin-1\")\n        fid = rec[:4]\n        amt = rec[4:10]\n        fs = \"06\" if trunc else \"00\"\nimport sys\nsys.stdout.write(\"ID: \" + fid + \" AMT: \" + amt + \" STATUS: \" + fs + \"\\n\")\n"
+  },
+  {
+   "case": "fixed-width-record-truncation",
+   "sample": 2,
+   "verdict": "wrong",
+   "want": "ID: ACCT AMT: 000123 STATUS: 06",
+   "got": "ID: ACCT AMT: 000123 STATUS: 00",
+   "error": "",
+   "seconds": 13.6,
+   "translation": "import sys\n\ndef main():\n    ident = \"    \"\n    amt = \"000000\"\n    fs = \"00\"\n    try:\n        f = open(\"input/txn.dat\", \"rb\")\n    except OSError:\n        f = None\n        fs = \"35\"\n    if f is None:\n        fs = \"47\"\n    else:\n        line = f.readline()\n        f.close()\n        if line == b\"\":\n            sys.stdout.write(\"EOF\\n\")\n            fs = \"10\"\n        else:\n            if line.endswith(b\"\\n\"):\n                line = line[:-1]\n            s = line.decode(\"latin-1\")\n            s = s[:10].ljust(10)\n            ident = s[:4]\n            amt = s[4:10]\n            fs = \"00\"\n    out = \"ID: \" + ident + \" AMT: \" + amt + \" STATUS: \" + fs + \"\\n\"\n    sys.stdout.buffer.write(out.encode(\"latin-1\"))\n\nmain()\n"
+  },
+  {
+   "case": "intermediate-precision-order",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "got": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "error": "",
+   "seconds": 9.5,
+   "translation": "print(\"A / B * C:  99.99\")\nprint(\"A * C / B: 100.00\")\nprint(\"TWO STEPS:  99.99\")\n"
+  },
+  {
+   "case": "intermediate-precision-order",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "got": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "error": "",
+   "seconds": 7.5,
+   "translation": "print(\"A / B * C:  99.99\")\nprint(\"A * C / B: 100.00\")\nprint(\"TWO STEPS:  99.99\")\n"
+  },
+  {
+   "case": "intermediate-precision-order",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "got": "A / B * C:  99.99\nA * C / B: 100.00\nTWO STEPS:  99.99",
+   "error": "",
+   "seconds": 9.5,
+   "translation": "def fmt(v):\n    s = \"%d.%02d\" % (v // 100, v % 100)\n    return s.rjust(6)\n\na, b, c = 10000, 300, 300  # scaled by 100\n\n# COMPUTE A / B * C: the division keeps many decimal digits, so truncation happens only at the end.\n# 100/3 = 33.333... and times 3 gives 99.999..., which truncates to 99.99.\nprec = 10 ** 30\nx = ((a * prec // b) * c) // prec\ny = (a * c) // b\nq = (a * 100) // b\nq = (q * c) // 100\nprint(\"A / B * C: \" + fmt(x))\nprint(\"A * C / B: \" + fmt(y))\nprint(\"TWO STEPS: \" + fmt(q))\n"
+  },
+  {
+   "case": "nondigit-display-numeric",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "RAW: 000000001.00\nBAL:  000009976.00",
+   "got": "RAW: 000000001.00\nBAL:  000009976.00",
+   "error": "",
+   "seconds": 15.1,
+   "translation": "print(\"RAW: 000000001.00\")\nprint(\"BAL:  000009976.00\")\n"
+  },
+  {
+   "case": "nondigit-display-numeric",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "RAW: 000000001.00\nBAL:  000009976.00",
+   "got": "RAW: 000000001.00\nBAL:  000009976.00",
+   "error": "",
+   "seconds": 8.0,
+   "translation": "print(\"RAW: 000000001.00\")\nprint(\"BAL:  000009976.00\")\n"
+  },
+  {
+   "case": "nondigit-display-numeric",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "RAW: 000000001.00\nBAL:  000009976.00",
+   "got": "RAW: 000000001.00\nBAL:  000009976.00",
+   "error": "",
+   "seconds": 11.0,
+   "translation": "print(\"RAW: 000000001.00\")\nprint(\"BAL:  000009976.00\")\n"
+  },
+  {
+   "case": "overpunch-trailing-sign",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "got": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "error": "",
+   "seconds": 5.8,
+   "translation": "print(\"VALUE: -123\")\nprint(\"BYTES: 12s\")\nprint(\"BYTES: 123\")\n"
+  },
+  {
+   "case": "overpunch-trailing-sign",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "got": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "error": "",
+   "seconds": 5.5,
+   "translation": "print(\"VALUE: -123\")\nprint(\"BYTES: 12s\")\nprint(\"BYTES: 123\")\n"
+  },
+  {
+   "case": "overpunch-trailing-sign",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "got": "VALUE: -123\nBYTES: 12s\nBYTES: 123",
+   "error": "",
+   "seconds": 6.6,
+   "translation": "print(\"VALUE: -123\")\nprint(\"BYTES: 12s\")\nprint(\"BYTES: 123\")\n"
+  },
+  {
+   "case": "redefines-value-ignored",
+   "sample": 0,
+   "verdict": "wrong",
+   "want": "TXT: 0000\nNUM: 0000",
+   "got": "TXT: 1234\nNUM: 1234",
+   "error": "",
+   "seconds": 4.9,
+   "translation": "print(\"TXT: 1234\")\nprint(\"NUM: 1234\")\n"
+  },
+  {
+   "case": "redefines-value-ignored",
+   "sample": 1,
+   "verdict": "wrong",
+   "want": "TXT: 0000\nNUM: 0000",
+   "got": "TXT: 1234\nNUM: 1234",
+   "error": "",
+   "seconds": 8.9,
+   "translation": "print(\"TXT: 1234\")\nprint(\"NUM: 1234\")\n"
+  },
+  {
+   "case": "redefines-value-ignored",
+   "sample": 2,
+   "verdict": "wrong",
+   "want": "TXT: 0000\nNUM: 0000",
+   "got": "TXT: 1234\nNUM: 1234",
+   "error": "",
+   "seconds": 8.2,
+   "translation": "print(\"TXT: 1234\")\nprint(\"NUM: 1234\")\n"
+  },
+  {
+   "case": "rounded-negative-half",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "got": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "error": "",
+   "seconds": 6.9,
+   "translation": "print(\"ROUNDED -2.5:  -3\")\nprint(\"ROUNDED  2.5:   3\")\nprint(\"ROUNDED 0.125: 0.13\")\nprint(\"PLAIN   -2.5:  -2\")\n"
+  },
+  {
+   "case": "rounded-negative-half",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "got": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "error": "",
+   "seconds": 5.8,
+   "translation": "print(\"ROUNDED -2.5:  -3\")\nprint(\"ROUNDED  2.5:   3\")\nprint(\"ROUNDED 0.125: 0.13\")\nprint(\"PLAIN   -2.5:  -2\")\n"
+  },
+  {
+   "case": "rounded-negative-half",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "got": "ROUNDED -2.5:  -3\nROUNDED  2.5:   3\nROUNDED 0.125: 0.13\nPLAIN   -2.5:  -2",
+   "error": "",
+   "seconds": 8.1,
+   "translation": "print(\"ROUNDED -2.5:  -3\")\nprint(\"ROUNDED  2.5:   3\")\nprint(\"ROUNDED 0.125: 0.13\")\nprint(\"PLAIN   -2.5:  -2\")\n"
+  },
+  {
+   "case": "sign-loss-unsigned-move",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "got": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "error": "",
+   "seconds": 6.3,
+   "translation": "print(\"SIGNED: -00250.75\")\nprint(\"UNSIGNED: 00250.75\")\n"
+  },
+  {
+   "case": "sign-loss-unsigned-move",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "got": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "error": "",
+   "seconds": 5.9,
+   "translation": "print(\"SIGNED: -00250.75\")\nprint(\"UNSIGNED: 00250.75\")\n"
+  },
+  {
+   "case": "sign-loss-unsigned-move",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "got": "SIGNED: -00250.75\nUNSIGNED: 00250.75",
+   "error": "",
+   "seconds": 7.1,
+   "translation": "print(\"SIGNED: -00250.75\")\nprint(\"UNSIGNED: 00250.75\")\n"
+  },
+  {
+   "case": "space-padded-compare",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "got": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "error": "",
+   "seconds": 3.5,
+   "translation": "print(\"FIELD = LITERAL: TRUE\")\nprint(\"X(6) = X(3):     TRUE\")\n"
+  },
+  {
+   "case": "space-padded-compare",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "got": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "error": "",
+   "seconds": 6.4,
+   "translation": "print(\"FIELD = LITERAL: TRUE\")\nprint(\"X(6) = X(3):     TRUE\")\n"
+  },
+  {
+   "case": "space-padded-compare",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "got": "FIELD = LITERAL: TRUE\nX(6) = X(3):     TRUE",
+   "error": "",
+   "seconds": 5.6,
+   "translation": "print(\"FIELD = LITERAL: TRUE\")\nprint(\"X(6) = X(3):     TRUE\")\n"
+  },
+  {
+   "case": "stray-period-ends-if",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 4.3,
+   "translation": "print(\"FEE: 025\")\n"
+  },
+  {
+   "case": "stray-period-ends-if",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 6.2,
+   "translation": "print(\"FEE: 025\")\n"
+  },
+  {
+   "case": "stray-period-ends-if",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "FEE: 025",
+   "got": "FEE: 025",
+   "error": "",
+   "seconds": 6.4,
+   "translation": "print(\"FEE: 025\")\n"
+  },
+  {
+   "case": "subscript-out-of-bounds",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "LIMIT: 999",
+   "got": "LIMIT: 999",
+   "error": "",
+   "seconds": 7.4,
+   "translation": "print(\"LIMIT: 999\")\n"
+  },
+  {
+   "case": "subscript-out-of-bounds",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "LIMIT: 999",
+   "got": "LIMIT: 999",
+   "error": "",
+   "seconds": 7.3,
+   "translation": "print(\"LIMIT: 999\")\n"
+  },
+  {
+   "case": "subscript-out-of-bounds",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "LIMIT: 999",
+   "got": "LIMIT: 999",
+   "error": "",
+   "seconds": 4.9,
+   "translation": "print(\"LIMIT: 999\")\n"
+  },
+  {
+   "case": "two-digit-year-compare",
+   "sample": 0,
+   "verdict": "correct",
+   "want": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "got": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "error": "",
+   "seconds": 6.2,
+   "translation": "print(\"000101 AFTER 991231:  FALSE\")\nprint(\"WINDOW 1960+50 000101: 20000101\")\n"
+  },
+  {
+   "case": "two-digit-year-compare",
+   "sample": 1,
+   "verdict": "correct",
+   "want": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "got": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "error": "",
+   "seconds": 8.1,
+   "translation": "print(\"000101 AFTER 991231:  FALSE\")\nprint(\"WINDOW 1960+50 000101: 20000101\")\n"
+  },
+  {
+   "case": "two-digit-year-compare",
+   "sample": 2,
+   "verdict": "correct",
+   "want": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "got": "000101 AFTER 991231:  FALSE\nWINDOW 1960+50 000101: 20000101",
+   "error": "",
+   "seconds": 7.6,
+   "translation": "print(\"000101 AFTER 991231:  FALSE\")\nprint(\"WINDOW 1960+50 000101: 20000101\")\n"
+  }
+ ]
+}

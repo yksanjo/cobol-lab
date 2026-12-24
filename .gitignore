@@ -11,3 +11,5 @@ __pycache__/
 /bank/banktrunc
 bank/results/
 migsem/corpus/**/bin/
+/bank/banksafe
+/bank/ACCOUNTS.NEW

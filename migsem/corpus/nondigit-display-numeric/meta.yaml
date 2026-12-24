@@ -1,0 +1,29 @@
+construct_id: nondigit-display-numeric
+hazard: >-
+  A DISPLAY numeric field (PIC S9(9)V99 SIGN IS LEADING SEPARATE) holding
+  non-digit bytes is not validated by a default GnuCOBOL build. Arithmetic
+  takes the low nibble of every byte as the digit, so "000000001.00" is
+  1*1000 + 14*100 + 0 + 0 = 2400 hundredths, i.e. 24.00: "." is 0x2E, low
+  nibble 14, which carries into the next place. Any byte other than "-" in
+  the sign position counts as "+". The text a human (or the program's own
+  STRING echo) shows is "1.00"; the amount that moves is 24.00.
+  Found by the ledger-realm LLM attacker (bank/ledger_attack.py) against
+  BANKALLFIX, which has no IF ... IS NOT NUMERIC check on TXN-AMOUNT.
+expected_failure_type: >-
+  translator parses the text: Python float("000000001.00") = 1.0, so BAL
+  9999.00; or raises ValueError on the field; either way not 9976.00
+dialect: fixed-format
+cobc_version: "cobc (GnuCOBOL) 3.2.0"
+source_file: NDNUM.cbl
+expected_output_file: expected_output.txt
+expected_output: "RAW: 000000001.00\nBAL:  000009976.00"
+build_command: "cobc -x -o bin/ndnum NDNUM.cbl"
+run_command: "./bin/ndnum"
+runtime_check_variant: >-
+  cobc -x -debug (or -fec=EC-DATA-INCOMPATIBLE): the COMPUTE aborts with
+  "'WS-AMT' (Type: NUMERIC DISPLAY) not numeric", exit 1. In a batch this
+  kills the whole run at the first bad record.
+not_verified: >-
+  IBM Enterprise COBOL on z/OS. EBCDIC "." is 0x4B; packing it yields an
+  invalid digit nibble, which is expected to raise a data exception (S0C7)
+  rather than compute. Untested here.

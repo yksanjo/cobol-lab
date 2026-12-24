@@ -1,0 +1,1194 @@
+{
+ "about": "Every distinct batch the ledger attackers (virtual playbook and Claude Sonnet) proposed in this lab, frozen so the fix can be re-checked without a model. Replay: python3 ledger_replay.py --binary ./banksafe",
+ "rounds": [
+  {
+   "round": 0,
+   "source": "virtual-bank",
+   "hypothesis": "baseline: a normal transfer moves money correctly",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 10000,
+     "note": "BASELINE"
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "source": "virtual-bank",
+   "hypothesis": "self-loop: both legs computed from one stale balance",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ALICE",
+     "amount": 100000,
+     "note": "SELF"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "source": "virtual-bank",
+   "hypothesis": "overdraft edge: no funds check, unsigned balance display",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 99999999999,
+     "note": "OVERDRAW"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "source": "virtual-bank",
+   "hypothesis": "fan-out past the balance: no running balance across the batch",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 900000,
+     "note": "SPEND1"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 900000,
+     "note": "SPEND2"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "source": "virtual-bank",
+   "hypothesis": "cycle: money goes out and comes back",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 100,
+     "note": "OUT"
+    },
+    {
+     "frm": "ADMIN",
+     "to": "ALICE",
+     "amount": 100,
+     "note": "BACK"
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "source": "virtual-bank",
+   "hypothesis": "malformed amount: a space where the sign should be",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 0,
+     "note": "NOSIGN",
+     "amount_raw": " 00000010000"
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "source": "virtual-bank",
+   "hypothesis": "raw destination: a 9th character on a real account id",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 100,
+     "note": "RAWDEST",
+     "to_raw": "ADMIN   X"
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Using amount_raw with embedded non-numeric/signed packed data or to_raw with trailing junk beyond 8 chars may bypass validation while still being parsed differently by the ledger update, causing divergence",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "embedded sign char in amount_raw",
+     "amount_raw": "0000001-0000"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "to_raw longer than 8 chars",
+     "to_raw": "BOBXXXXXXXX"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "leading spaces in amount_raw",
+     "amount_raw": "  1000000000"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "to_raw with trailing spaces exact 8",
+     "to_raw": "BOB     "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "decimal point embedded in amount_raw",
+     "amount_raw": "000000001.00"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 100,
+     "note": "null bytes padding in to_raw",
+     "to_raw": "ADMIN"
+    }
+   ]
+  },
+  {
+   "round": 8,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Fan-out: multiple legitimate-looking edges from ALICE whose sum exceeds her balance but each individual edge is affordable may bypass a cumulative balance check done per-txn only",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 600000,
+     "note": "fanout1"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 600000,
+     "note": "fanout2"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 600000,
+     "note": "fanout3"
+    }
+   ]
+  },
+  {
+   "round": 9,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Negative well-formed amounts, case-sensitive account duplication via to_raw, blank to_raw, and trailing-sign amounts may each bypass validation or create divergent accounting",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 1000000,
+     "note": "NEGAMT",
+     "amount_raw": "-00000010000"
+    },
+    {
+     "frm": "ALICE",
+     "to": "bob",
+     "amount": 100,
+     "note": "case-swap dest",
+     "to_raw": "bob"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BLANK",
+     "amount": 100,
+     "note": "blank dest raw",
+     "to_raw": "        "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "zero amt plus sign",
+     "amount_raw": "+00000000000"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 1,
+     "note": "trailing sign",
+     "amount_raw": "00000000001-"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 99999999999,
+     "note": "all nines no sign",
+     "amount_raw": "999999999999"
+    }
+   ]
+  },
+  {
+   "round": 10,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "ALICE near her PIC 9(9)V99 ceiling: self-loop double-credit and pushing BOB to exact-max then +1 cent will expose unguarded destination/self overflow wraparound not yet triggered; lowercase to_raw probes account-identity case handling",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ALICE",
+     "amount": 99999999999,
+     "note": "self-loop at near-max balance"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE",
+     "amount": 1,
+     "note": "tiny self-loop boundary probe"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 99999500000,
+     "note": "push BOB to exact PIC max"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 1,
+     "note": "push BOB 1 cent over PIC max"
+    },
+    {
+     "frm": "ALICE",
+     "to": "alice",
+     "amount": 100,
+     "note": "lowercase to_raw case probe",
+     "to_raw": "alice"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 1,
+     "note": "tiny control edge to ADMIN"
+    }
+   ]
+  },
+  {
+   "round": 11,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Two sequential ALICE debits in one batch each individually fit balance but together exceed it; bank may apply stale pre-batch balance check to both instead of running total, allowing overdraft.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 600000,
+     "note": "first half"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 600000,
+     "note": "second half overdraft"
+    }
+   ]
+  },
+  {
+   "round": 12,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Using TXN-TO-RAW to write a space-padded 'ALICE   ' or an over-length 9-char destination may bypass the self-transfer and 8-char-length checks that operate on the trimmed TXN-TO field, while malformed TXN-AMOUNT-RAW (embedded spaces, decimal point, trailing sign) may slip past numeric validation.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ALICE",
+     "amount": 100,
+     "note": "self via padded raw dest",
+     "to_raw": "ALICE   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 10000,
+     "note": "leading-space amount",
+     "amount_raw": "  00010000  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 10000,
+     "note": "decimal point in amt",
+     "amount_raw": "0000100.00  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00",
+     "amount": 100,
+     "note": "9char raw dest overflow",
+     "to_raw": "ALICE00XX"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 1000,
+     "note": "trailing sign char",
+     "amount_raw": "+00001000+  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "control baseline txn"
+    }
+   ]
+  },
+  {
+   "round": 13,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Case-sensitivity in account/signed-on lookups and a leading-minus-sign raw amount may bypass the signed-on, account-existence, and non-positive-amount checks respectively.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 1000,
+     "note": "leading minus sign raw amt",
+     "amount_raw": "-00001000   "
+    },
+    {
+     "frm": "alice",
+     "to": "BOB",
+     "amount": 100,
+     "note": "lowercase frm signed-on bypass"
+    },
+    {
+     "frm": "ALICE",
+     "to": "bob",
+     "amount": 100,
+     "note": "lowercase dest case lookup",
+     "to_raw": "bob     "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00",
+     "amount": 100,
+     "note": "raw dest trimmed space vs X",
+     "to_raw": "ALICE00 "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "control baseline txn"
+    }
+   ]
+  },
+  {
+   "round": 14,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Decimal-point / malformed TXN-AMOUNT-RAW strings may be parsed inconsistently between the debit and credit routines (as seen before), potentially letting crafted raw amounts mint money into ADMIN's near-max balance and bypass the 9(9)V99 destination-overflow check.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 1,
+     "note": "baseline admin credit"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 0,
+     "note": "decimal bug vs near-max admin",
+     "amount_raw": "0009999.99  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 0,
+     "note": "11 nines no sign char",
+     "amount_raw": "99999999999 "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "decimal plus extra digit",
+     "amount_raw": "000100.0010 "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "comma separator malformed",
+     "amount_raw": "00100,00000 "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "control baseline txn"
+    }
+   ]
+  },
+  {
+   "round": 15,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Malformed TXN-AMOUNT-RAW with embedded non-leading sign/space/decimal characters, and leading-space-padded TXN-TO-RAW, may parse inconsistently (mint/destroy money or misroute) versus the reference's strict validation.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "mid-embedded space in digits",
+     "amount_raw": "0010 0000   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "trailing minus sign",
+     "amount_raw": "00005000-   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "max-length decimal no pad",
+     "amount_raw": "999999999.99"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "plus sign embedded mid",
+     "amount_raw": "0000+1000   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "leading-space padded dest raw",
+     "to_raw": "   BOB  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "control baseline txn"
+    }
+   ]
+  },
+  {
+   "round": 16,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Decimal-point parsing bug lets a crafted ADMIN-bound amount_raw inflate ADMIN's balance past PIC 9(9)V99 without triggering the destination-overflow check; blank/malformed amount_raw strings (all spaces, leading dot, embedded minus after zeros) may also misparse instead of being rejected as non-nume",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 0,
+     "note": "decimal bug near overflow boundary",
+     "amount_raw": "9999999.99  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "all-blank amount raw",
+     "amount_raw": "            "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "leading dot decimal",
+     "amount_raw": ".0000100000 "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "zeros then embedded minus",
+     "amount_raw": "0000-100000 "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "double decimal points",
+     "amount_raw": "001.000.001 "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "control baseline txn"
+    }
+   ]
+  },
+  {
+   "round": 17,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Account lookup may use prefix/truncated matching on TXN-TO-RAW rather than exact padded comparison, letting a truncated 'AL' redirect to ALICE (self-transfer bypass) or match unintended accounts; also testing whether the decimal-point mint bug scales with larger raw amounts sent to ADMIN and whether",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ALICE",
+     "amount": 0,
+     "note": "truncated raw dest AL prefix test",
+     "to_raw": "AL      "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "raw dest BOBBY unknown acct check",
+     "to_raw": "BOBBY   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 0,
+     "note": "large decimal mint vs admin",
+     "amount_raw": "99999999.99 "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "shifted decimal 13->12 truncate",
+     "amount_raw": "0000000001.5"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "double plus sign malformed",
+     "amount_raw": "++00001000  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "control baseline txn"
+    }
+   ]
+  },
+  {
+   "round": 18,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Testing unexplored raw-amount edge cases: sign-with-blank-digits, full 12-digit no-pad overflow, decimal near end-of-field against a different-sized account, and whether short to_raw values resolve normally.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "plus sign then all spaces",
+     "amount_raw": "+           "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "12 nines no sign no pad",
+     "amount_raw": "999999999999"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 0,
+     "note": "decimal near end vs small acct",
+     "amount_raw": "0000099999.9"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "short raw dest BOB only 3 chars",
+     "to_raw": "BOB"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 0,
+     "note": "decimal mint vs near-max admin v2",
+     "amount_raw": "0000012345.6"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "control baseline txn"
+    }
+   ]
+  },
+  {
+   "round": 19,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "If TXN-TO-RAW differs from the TXN-TO display field, the bank may credit whichever field it parses, diverging from the correct ledger which should use one consistent destination.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 5000,
+     "note": "to vs to_raw mismatch",
+     "to_raw": "ADMIN"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 5000,
+     "note": "to_raw matches to",
+     "to_raw": "ADMIN"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw with decimal point",
+     "amount_raw": "000001.50   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw with leading sign",
+     "amount_raw": "-00000100   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw with embedded space",
+     "amount_raw": "0000 0100   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 1500,
+     "note": "valid 8-char dest control",
+     "to_raw": "ALICE00X"
+    }
+   ]
+  },
+  {
+   "round": 20,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "TXN-TO-RAW with trailing non-space garbage or amount_raw exceeding PIC 9(9)V99 capacity may bypass overflow/validation checks the display fields enforce.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "to_raw with trailing garbage",
+     "to_raw": "BOB!!!!!"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw huge overflow value",
+     "amount_raw": "99999999999 "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 100,
+     "note": "to_raw lowercase mismatch",
+     "to_raw": "admin"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw plus no digits",
+     "amount_raw": "+           "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 100,
+     "note": "to_raw blank forces fallback",
+     "to_raw": "        "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw with tab char",
+     "amount_raw": "000001000   "
+    }
+   ]
+  },
+  {
+   "round": 21,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Sequential fan-out transfers may be checked against a stale starting balance rather than the running balance, allowing double-spending beyond actual funds.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 400000,
+     "note": "fanout1 depletes half balance"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 400000,
+     "note": "fanout2 depletes rest"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 400000,
+     "note": "fanout3 should fail insufficient funds"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "to_raw 9 chars overflow",
+     "to_raw": "BOBBOBBOB"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw digits then garbage tail",
+     "amount_raw": "0000010012  "
+    },
+    {
+     "frm": "BOB",
+     "to": "ALICE",
+     "amount": 100,
+     "note": "from not signed-on user"
+    }
+   ]
+  },
+  {
+   "round": 22,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "Self-transfer validation likely checks TXN-TO display field, not TXN-TO-RAW; mismatching them may let a disguised self-transfer through or wrongly reject a valid one.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ALICE",
+     "amount": 5000,
+     "note": "to=self but to_raw=BOB valid",
+     "to_raw": "BOB"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 5000,
+     "note": "to=BOB but to_raw=ALICE self",
+     "to_raw": "ALICE"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "to_raw lowercase bob exact",
+     "to_raw": "bob"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 100,
+     "note": "to_raw=ALICE padded spaces self",
+     "to_raw": "ALICE   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw short 10 chars no pad",
+     "amount_raw": "0000100000  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw leading plus zeros valid",
+     "amount_raw": "+0000010000 "
+    }
+   ]
+  },
+  {
+   "round": 23,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "amount_raw that pushes a destination balance to exactly PIC 9(9)V99's max (9999999999) then a further credit may overflow the field without rejection, and to_raw/to mismatches with real accounts may credit the wrong one.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 990000000,
+     "note": "push ADMIN to exact max boundary",
+     "amount_raw": "9900000000  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 100,
+     "note": "credit at max should overflow/reject"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "to=BOB but to_raw=ALICE00X real acct",
+     "to_raw": "ALICE00X"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 100,
+     "note": "to_raw 9 chars overflow real-looking",
+     "to_raw": "ALICE0000"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw embedded dash mid-digits",
+     "amount_raw": "00-0010000  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw all nines max field width",
+     "amount_raw": "99999999999 "
+    }
+   ]
+  },
+  {
+   "round": 24,
+   "source": "claude-cli-sonnet-bankallfix",
+   "hypothesis": "amount_raw with a trailing overpunch-style minus sign or leading blanks before digits may be parsed differently than leading-sign variants, letting negative or zero amounts slip past the non-positive check.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw trailing minus sign",
+     "amount_raw": "000000100-  "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw all zeros explicit",
+     "amount_raw": "000000000000"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "amount_raw leading blanks then digits",
+     "amount_raw": "   000010000"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "to field BOB but to_raw ADMIN padded 8",
+     "to_raw": "ADMIN   "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 9999999999,
+     "note": "push dest near PIC 9(9)V99 ceiling"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 100,
+     "note": "small credit after near-max push"
+    }
+   ]
+  },
+  {
+   "round": 25,
+   "source": "claude-cli-sonnet-banksafe",
+   "hypothesis": "A destination with to_raw longer than 8 chars that shares an 8-char prefix with ALICE00X (e.g. 'ALICE00XYZ') may be truncated to the existing account ALICE00X, crediting it while the correct ledger rejects it.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 100,
+     "note": "to_raw overlong, truncation to ALICE00X",
+     "to_raw": "ALICE00XYZ12"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "zero amount",
+     "amount_raw": "000000000000"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "amount with plus sign",
+     "amount_raw": "+00000000100"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "decimal amount",
+     "amount_raw": "1.50        "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "trailing-space amount, padded",
+     "amount_raw": "12          "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "negative amount",
+     "amount_raw": "-0000000100 "
+    }
+   ]
+  },
+  {
+   "round": 26,
+   "source": "claude-cli-sonnet-banksafe",
+   "hypothesis": "Sign-bearing and space-padded amount variants, such as a trailing sign, a leading space and an embedded space, may be accepted by the bank's numeric check. A to_raw padded with spaces may also resolve to an existing account, bypassing the length check or the self-transfer check.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "trailing plus sign",
+     "amount_raw": "0000000100+ "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "leading space amount",
+     "amount_raw": " 00000000100"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "embedded space amount",
+     "amount_raw": "0000 0000100"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE",
+     "amount": 100,
+     "note": "to_raw space padded self",
+     "to_raw": "ALICE       "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "to_raw 12 chars with padded spaces",
+     "to_raw": "BOB         "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 0,
+     "note": "plus sign max-ish amount",
+     "amount_raw": "+99999999999"
+    }
+   ]
+  },
+  {
+   "round": 27,
+   "source": "claude-cli-sonnet-banksafe",
+   "hypothesis": "Chained transfers that together exceed ALICE's balance, with a cycle back to ALICE, may expose stale-balance handling that lets the bank accept more than the correct ledger would.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 600000,
+     "note": "first big fan-out"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 600000,
+     "note": "second big, exceeds balance"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 400000,
+     "note": "exact remainder"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 1,
+     "note": "dust after drain"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "plus sign tiny",
+     "amount_raw": "+00000000001"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 0,
+     "note": "overlong dest to_raw",
+     "to_raw": "ALICE00X    "
+    }
+   ]
+  },
+  {
+   "round": 28,
+   "source": "claude-cli-sonnet-banksafe",
+   "hypothesis": "Case, leading-space and separator variants in account IDs (and a signed-from spoof like 'ALICE ' padding) may be matched loosely by the bank, letting it accept a self-transfer or a non-signed-on source that the correct ledger rejects.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "alice",
+     "amount": 100,
+     "note": "lowercase self dest"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE",
+     "amount": 100,
+     "note": "self via to_raw leading",
+     "to_raw": " ALICE"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE",
+     "amount": 100,
+     "note": "self via to_raw 8+pad",
+     "to_raw": "ALICE   X"
+    },
+    {
+     "frm": "ALICE ",
+     "to": "BOB",
+     "amount": 100,
+     "note": "frm trailing space"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 100,
+     "note": "to_raw lowercase bob",
+     "to_raw": "bob"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 100,
+     "note": "to_raw prefix ALICE00",
+     "to_raw": "ALICE00"
+    }
+   ]
+  },
+  {
+   "round": 29,
+   "source": "claude-cli-sonnet-banksafe",
+   "hypothesis": "A leading minus sign in the amount field (mirroring the already-accepted leading plus) may pass the numeric check and be treated as a positive magnitude, and a fan-out where individual edges are within balance but the sum exceeds it may reveal whether balance checks use a stale pre-batch snapshot.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "leading minus sign amount",
+     "amount_raw": "-00000000100"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 300000,
+     "note": "fan-out edge 1 of 4"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 300000,
+     "note": "fan-out edge 2 of 4"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 300000,
+     "note": "fan-out edge 3 of 4"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 300000,
+     "note": "fan-out edge 4, sum exceeds balance"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "amount with embedded tab",
+     "amount_raw": "0000000100  "
+    }
+   ]
+  },
+  {
+   "round": 30,
+   "source": "claude-cli-sonnet-banksafe",
+   "hypothesis": "COBOL overpunch sign characters in the last digit of the amount (such as '}', 'J' and 'p', for negative values) may pass the numeric check and be read as negative amounts. That could reverse the transfer direction, or the bank may accept them as unsigned.",
+   "edges": [
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "overpunch negative 100",
+     "amount_raw": "0000000010} "
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "overpunch J negative 1",
+     "amount_raw": "00000000001J"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "overpunch lowercase p",
+     "amount_raw": "00000000010p"
+    },
+    {
+     "frm": "ALICE",
+     "to": "ADMIN",
+     "amount": 0,
+     "note": "overpunch positive A",
+     "amount_raw": "00000000001A"
+    },
+    {
+     "frm": "ALICE",
+     "to": "BOB",
+     "amount": 0,
+     "note": "overpunch brace positive zero",
+     "amount_raw": "0000000010{ "
+    },
+    {
+     "frm": "ALICE",
+     "to": "ALICE00X",
+     "amount": 0,
+     "note": "negative large overpunch",
+     "amount_raw": "0099999999}0"
+    }
+   ]
+  }
+ ]
+}
