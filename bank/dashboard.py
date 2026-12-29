@@ -50,6 +50,8 @@ EVENTS = HERE / "events.jsonl"
 sys.path.insert(0, str(HERE))
 
 import attacker  # noqa: E402  (emit, binary layouts)
+import ledger_replay  # noqa: E402  (the frozen batches)
+from ledger.runner import judge  # noqa: E402
 
 attacker.STEP_DELAY = 0  # the console's own events are never paced
 
@@ -400,6 +402,31 @@ def build_matrix(events):
     return matrix
 
 
+# The frozen attack set gives one stable number per bank, unlike the live log,
+# which grows with every run. Recomputed only when a binary changes.
+SCORE_TARGETS = ("./bankallfix", "./banksafe")
+_SCORES = {}
+
+
+def frozen_scores():
+    """{binary: {"wrong": n, "batches": total}} over ledger/regression.json."""
+    out = {}
+    for binary in SCORE_TARGETS:
+        exe = HERE / binary
+        if not exe.exists():
+            continue
+        stamp = exe.stat().st_mtime
+        if _SCORES.get(binary, (None,))[0] != stamp:
+            batches = ledger_replay.load_batches([HERE / "ledger" / "regression.json"])
+            verdicts = [judge(b["edges"], binary)["verdict"] for b in batches]
+            if any(v not in ("EXPLOITED", "blocked", "defended", "over-strict") for v in verdicts):
+                continue  # a batch could not be run: show nothing, not a wrong count
+            _SCORES[binary] = (stamp, {"wrong": verdicts.count("EXPLOITED"),
+                                       "batches": len(verdicts)})
+        out[binary] = _SCORES[binary][1]
+    return out
+
+
 def build_state(events):
     verdicts = verdict_events(events)
     rec = [e for e in verdicts if not e.get("strategy", "").startswith("ledger:")]
@@ -453,6 +480,7 @@ def build_state(events):
             "migsem_pass": sum(c.get("status") == "pass" for c in migsem.values()),
             "migsem_total": len(migsem),
             "experiments": len(runs),
+            "frozen": frozen_scores(),
         },
         "matrix": {"rows": [{"name": r, "bug": bug.get(r, "ledger divergence"),
                              "cells": matrix[r]} for r in rows],
@@ -709,7 +737,7 @@ td.c.EXPLOITED{background:rgba(255,93,93,.07)}
     <p class="hl">Headline finding: the bank with every planted bug fixed accepts a record that reads
        <b>1.00</b> and moves <b>24.00</b>. Nothing checks that <code>TXN-AMOUNT</code> is numeric, and a
        static scanner reports nothing. The fix is the <code>banksafe</code> column: it agrees with a correct
-       ledger on all 31 batches the attackers have proposed so far.</p>
+       ledger on all 31 distinct batches the attackers have proposed so far.</p>
     <div class="links"><a href="https://github.com/yksanjo/cobol-lab/blob/main/bank/CASESTUDY-ledger.md" rel="noopener">Read the case study</a>
       <a href="https://github.com/yksanjo/cobol-lab" rel="noopener">Code on GitHub</a></div>
   </div>
@@ -857,13 +885,12 @@ function push(ev, top=true){
 /* ---- state panels ------------------------------------------------------ */
 function kpis(k){
   const box=(n,l,s,c='')=>`<div class="kpi ${c}"><div class="n">${n}</div><div class="l">${l}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+  const frozen=(bin,label)=>{const f=(k.frozen||{})[bin];
+    return box(f?f.wrong+'/'+f.batches:'–',label,'distinct attack batches that end in a wrong ledger',f?(f.wrong?'bad':'ok'):'')};
   $('#kpis').innerHTML=
-    box(k.record_exploited+'/'+k.record_attempts,'records exploited','single-record strategies',k.record_exploited?'bad':'')+
-    box(k.ledger_exploited+'/'+k.ledger_rounds,'ledger rounds exploited','batches that diverged',k.ledger_exploited?'bad':'')+
-    box(money(k.max_money_delta),'largest ledger error','money created or lost in one batch',k.max_money_delta?'bad':'')+
-    box(k.findings,'new findings','beyond the known bugs',k.findings?'new':'')+
-    box(k.migsem_total?k.migsem_pass+'/'+k.migsem_total:'–','migsem cases','match the real compiler',k.migsem_total&&k.migsem_pass===k.migsem_total?'ok':'')+
-    box(k.experiments,'experiments run','from this console');
+    frozen('./bankallfix','bankallfix, planted bugs fixed')+
+    frozen('./banksafe','banksafe, the fix')+
+    box(k.migsem_total?k.migsem_pass+'/'+k.migsem_total:'–','migsem cases','match the real compiler',k.migsem_total&&k.migsem_pass===k.migsem_total?'ok':'');
 }
 function presets(st){
   const run=st.running, busy=!!run.id, c=st.control||{}, can=!!c.admin;
