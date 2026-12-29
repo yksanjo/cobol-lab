@@ -49,6 +49,13 @@ jobs:
       - name: Python packages
         run: pip install --break-system-packages pytest pydantic flask
 
+      - name: Build the bank programs
+        run: |
+          cd bank
+          for src in BANK BANKFIX BANKTRUNC BANKTRUNCFIX BANKALLFIX BANKSAFE; do
+            cobc -x -o "$(echo "$src" | tr A-Z a-z)" "$src.cbl"
+          done
+
       - name: Tests
         run: cd bank && python3 -m pytest -q -rs tests
 
