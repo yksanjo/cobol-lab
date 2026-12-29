@@ -1,0 +1,56 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  GNUCOBOL_SHA256: 3bb48af46ced4779facf41fdc2ee60e4ccb86eaa99d010b36685315df39c2ee2
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential libgmp-dev libdb-dev
+
+      - name: Cache GnuCOBOL 3.2
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/gnucobol
+          key: gnucobol-3.2-ubuntu-24.04
+
+      # Built from the GNU release so the version is exactly 3.2.0.
+      - name: Build GnuCOBOL 3.2
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -sSfLO https://ftp.gnu.org/gnu/gnucobol/gnucobol-3.2.tar.xz
+          echo "$GNUCOBOL_SHA256  gnucobol-3.2.tar.xz" | sha256sum -c
+          tar xf gnucobol-3.2.tar.xz
+          cd gnucobol-3.2
+          ./configure --prefix="$HOME/gnucobol"
+          make -j"$(nproc)"
+          make install
+
+      - name: Put cobc on the path
+        run: |
+          echo "$HOME/gnucobol/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$HOME/gnucobol/lib" >> "$GITHUB_ENV"
+
+      - name: Check the compiler version
+        run: cobc --version | head -1 | grep -F '3.2'
+
+      - name: Python packages
+        run: pip install --break-system-packages pytest pydantic flask
+
+      - name: Tests
+        run: cd bank && python3 -m pytest -q -rs tests
+
+      - name: Migration corpus
+        run: sh migsem/check.sh
