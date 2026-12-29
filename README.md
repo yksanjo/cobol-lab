@@ -1,7 +1,26 @@
 # COBOL security lab
 
-A local sandbox for learning COBOL and mainframe security. **Not a real
-bank.** Fake accounts, fake money, no network, no database.
+[![tests](https://github.com/yksanjo/cobol-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/yksanjo/cobol-lab/actions/workflows/tests.yml)
+
+**What broke:** a bank with every planted bug fixed reads the amount
+`000000001.00` and moves **24.00**. Nothing checks that the field is a number,
+and the static scanner tested here reports nothing.
+[Case study](bank/CASESTUDY-ledger.md) · [Live dashboard](https://cobol-lab.musicailab.com)
+
+![The lab dashboard after an offline run](bank/dashboard.png)
+
+| Frozen attack batches that end in a wrong ledger | Result |
+|---|---|
+| `BANKALLFIX.cbl` (every planted bug fixed) | 26 of 31 |
+| `BANKSAFE.cbl` (the fix) | 0 of 31 |
+
+**This is a learning lab.** I am learning COBOL and mainframe security, and AI
+coding assistants wrote most of the code. It is not a real bank: fake
+accounts, fake money, nothing connected to a real system.
+
+**Compiler:** GnuCOBOL **3.2.0**, on macOS and on Linux in GitHub Actions. Some
+tests fail on 3.1.2, the version several Linux distributions package. None of
+this has run on IBM z/OS.
 
 Three parts:
 
@@ -94,7 +113,7 @@ in a table loaded once, and checks for self-transfer, funds and destination
 overflow. It also checks file status on every file, and writes a new master
 (`ACCOUNTS.NEW`) instead of overwriting the old one. Every batch the
 attackers ever proposed is frozen in `bank/ledger/regression.json`:
-BANKALLFIX fails 21 of the first 25, and BANKSAFE agrees with the reference
+BANKALLFIX gets 26 of the 31 wrong, and BANKSAFE agrees with the reference
 ledger on all 31. A fresh 6-round Sonnet campaign against BANKSAFE exploited
 nothing. Replay without a model: `python3 ledger_replay.py --binary ./banksafe`.
 
@@ -222,7 +241,7 @@ cobc -x -o banksafe BANKSAFE.cbl
 python3 ledger_replay.py --binary ./banksafe   # every frozen attack batch
 python3 ledger_attack.py                       # ledger realm, virtual
 python3 ledger_attack.py --backend claude      # ledger realm, claude -p
-python3 -m pytest tests                        # needs pytest + pydantic
+python3 -m pytest tests                        # needs pytest, pydantic, flask
 sh ../migsem/check.sh                          # migsem corpus
 ```
 
@@ -230,7 +249,7 @@ sh ../migsem/check.sh                          # migsem corpus
 
 - cobolwork 0.9.0 (commit 5751291, tag v0.9.0)
 - GnuCOBOL 3.2.0
-- macOS, zsh
+- macOS (zsh), and Ubuntu 24.04 in GitHub Actions
 
 ## License
 
