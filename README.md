@@ -277,6 +277,14 @@ python3 -m pytest tests                        # needs pytest, pydantic, flask
 sh ../migsem/check.sh                          # migsem corpus
 ```
 
+## Check your own conversion
+
+`verify/equivcheck.py` runs an original COBOL program and its Java, Python
+or other conversion on the same inputs and reports every difference in
+output, exit code and files written. See [`verify/README.md`](verify/README.md).
+The pilot offer built on it is in [`docs/PILOT.md`](docs/PILOT.md), and in
+Japanese in [`docs/PILOT.ja.md`](docs/PILOT.ja.md).
+
 ## Versions tested
 
 - cobolwork 0.9.0 (commit 5751291, tag v0.9.0)
