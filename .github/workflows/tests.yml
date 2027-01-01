@@ -61,3 +61,19 @@ jobs:
 
       - name: Migration corpus
         run: sh migsem/check.sh
+
+      - name: equivcheck tests
+        run: python3 -m pytest -q verify/tests
+
+      # Report only: every corpus case against its naive translation.
+      - name: equivcheck demo (report)
+        continue-on-error: true
+        run: python3 verify/equivcheck.py --corpus --out equivcheck-demo
+
+      - name: Keep the equivcheck demo report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: equivcheck-demo
+          path: equivcheck-demo.*
+          if-no-files-found: ignore
