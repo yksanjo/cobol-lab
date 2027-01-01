@@ -61,3 +61,17 @@ jobs:
 
       - name: Migration corpus
         run: sh migsem/check.sh
+
+      # Report only: what the compiler's own warnings and runtime checks
+      # catch. It never fails the build.
+      - name: Compiler checks (report)
+        continue-on-error: true
+        run: sh benchmark/compiler_checks.sh | tee compiler-checks.md
+
+      - name: Keep the compiler checks report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiler-checks
+          path: compiler-checks.md
+          if-no-files-found: ignore

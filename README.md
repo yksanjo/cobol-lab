@@ -26,7 +26,7 @@ Three parts:
 
 - **`bank/`** — a GnuCOBOL batch bank with planted bugs, an attacker that
   exploits them, and a defender that fixes them.
-- **root** — a benchmark of what `cobolwork` 0.9.0 detects and misses.
+- **`benchmark/`** — a benchmark of what `cobolwork` 0.9.0 detects and misses.
 - **`migsem/`** — a migration-semantics corpus: 16 small programs (goal:
   50), each showing one COBOL behaviour that a translation to Java or
   Python plausibly gets wrong. Each output was printed by the compiler and
@@ -45,11 +45,11 @@ here was produced by running the tool, not by reading its documentation.
 
 | Program | Planted bug | cobolwork 0.9.0 | Reproducible |
 |---|---|---|---|
-| `login.cbl` | Hardcoded password, `WS-PASSWORD` | ✅ `credential-in-source` high CWE-798 | yes |
-| `login.cbl` | `ACCEPT` (no FROM) into `PIC X(8)` | ❌ missed — console not a modeled source | yes |
-| `argvtest.cbl` | `ACCEPT FROM COMMAND-LINE` → `STRING` | ✅ `argv-or-env-to-text-truncation` low | yes |
-| `envtest.cbl` | `ACCEPT FROM ENVIRONMENT` → `STRING` | ✅ `argv-or-env-to-text-truncation` low | yes |
-| `trunc3.cbl` | file record → `STRING` no `ON OVERFLOW` | ✅ `file-record-to-text-truncation` low CWE-222 | yes |
+| `benchmark/login.cbl` | Hardcoded password, `WS-PASSWORD` | ✅ `credential-in-source` high CWE-798 | yes |
+| `benchmark/login.cbl` | `ACCEPT` (no FROM) into `PIC X(8)` | ❌ missed — console not a modeled source | yes |
+| `benchmark/argvtest.cbl` | `ACCEPT FROM COMMAND-LINE` → `STRING` | ✅ `argv-or-env-to-text-truncation` low | yes |
+| `benchmark/envtest.cbl` | `ACCEPT FROM ENVIRONMENT` → `STRING` | ✅ `argv-or-env-to-text-truncation` low | yes |
+| `benchmark/trunc3.cbl` | file record → `STRING` no `ON OVERFLOW` | ✅ `file-record-to-text-truncation` low CWE-222 | yes |
 | — | credential named `WS-PASS` / `WS-TOKEN` | ❌ missed — name not in rule's list | yes |
 
 ### The precise claim
