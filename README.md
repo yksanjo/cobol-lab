@@ -67,6 +67,38 @@ here was produced by running the tool, not by reading its documentation.
 Two independent gaps, both reproducible, both narrower than "the tool is
 broken."
 
+## What the compiler itself catches
+
+A reviewer's first question: would GnuCOBOL's own checks have found these
+bugs without any scanner? `benchmark/compiler_checks.sh` answers it, and CI
+runs it as a report on every push (GnuCOBOL 3.2.0, Ubuntu 24.04, run of
+2027-01-01).
+
+- **Warnings:** `cobc -Wall` reports **0 warnings** on every benchmark and
+  bank program, including the account ID truncated from 12 to 8 characters.
+- **Runtime checks (`-debug`):** built this way, BANKALLFIX stops with a
+  runtime error on 19 of the 31 frozen batches instead of moving the wrong
+  money. Wrong ledgers drop from 26 to 7, and the non-numeric amount class
+  (1.00 moving 24.00) disappears.
+- **What they do not catch:** the 7 batches that still go wrong are logic
+  bugs (stale balances, overdrafts, self-transfers), and the single-record
+  attacks (negative amount, spoofed sender, truncated account ID) give the
+  same results with and without `-debug`.
+
+| Binary | Wrong ledger, normal build | Wrong ledger, `-debug` | Stopped by a runtime check |
+|---|---|---|---|
+| `bank` | 29 of 31 | 9 of 31 | 20 |
+| `bankfix` | 27 of 31 | 8 of 31 | 19 |
+| `banktrunc` | 30 of 31 | 10 of 31 | 20 |
+| `banktruncfix` | 28 of 31 | 8 of 31 | 20 |
+| `bankallfix` | 26 of 31 | 7 of 31 | 19 |
+| `banksafe` | 0 of 31 | 0 of 31 | 0 |
+
+A stopped run moves no wrong money, but it also stops the whole batch, not
+just the bad record. Production builds often leave these checks off for
+speed; IBM Enterprise COBOL raises a data exception (S0C7) on some invalid
+numeric data by default, which has not been tested here.
+
 ## The bank lab: scanner vs attacker
 
 | Planted bug | cobolwork 0.9.0 | Attacker |
